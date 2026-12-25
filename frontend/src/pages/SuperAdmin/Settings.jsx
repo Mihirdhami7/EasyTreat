@@ -59,7 +59,7 @@ Section.propTypes = {
 };
 
 /**
- * Secret field (Razorpay Key Secret, Gmail App Password).
+ * Secret field (Razorpay Key Secret, Brevo API key, Gmail App Password).
  * Saved: shows dots + last 4 characters with a "Saved" badge and a Change button.
  * Change: empty password box for the new value (Cancel keeps the saved one).
  */
@@ -128,6 +128,7 @@ export default function Settings() {
   const [mailAddress, setMailAddress] = useState("");
   const [mailName, setMailName] = useState("");
   const [mailPassword, setMailPassword] = useState("");
+  const [brevoKey, setBrevoKey] = useState("");
   const [notifications, setNotifications] = useState({});
   const [emails, setEmails] = useState({});
   const [msgs, setMsgs] = useState({});
@@ -141,6 +142,7 @@ export default function Settings() {
     setMailAddress(s.emailAddress || "");
     setMailName(s.emailFromName || "");
     setMailPassword("");
+    setBrevoKey("");
     setNotifications(Object.fromEntries(s.notifications.map((n) => [n.key, n.enabled])));
     setEmails(Object.fromEntries(s.emails.map((n) => [n.key, n.enabled])));
   };
@@ -183,7 +185,7 @@ export default function Settings() {
   };
 
   const s = settings;
-  const mailChanged = s && (mailAddress !== s.emailAddress || mailName !== s.emailFromName || !!mailPassword);
+  const mailChanged = s && (mailAddress !== s.emailAddress || mailName !== s.emailFromName || !!mailPassword || !!brevoKey);
   const keysChanged = s && (keyId !== s.razorpayKeyId || !!secret);
   const notifOn = s ? Object.values(notifications).filter(Boolean).length : 0;
   const notifChanged = s && s.notifications.some((n) => n.enabled !== notifications[n.key]);
@@ -325,12 +327,12 @@ export default function Settings() {
                     className="xl:col-span-2"
                     icon="📮"
                     title="Email account — sender for all emails"
-                    subtitle="Sign-up codes, password reset, invitations and prescriptions are sent from this Gmail account"
+                    subtitle="Sign-up codes, password reset, invitations and prescriptions are sent from this address"
                     badge={<Badge tone={s.mailbox.configured ? "green" : "red"}>{s.mailbox.configured ? "Configured" : "Not set"}</Badge>}
                     msg={msgs.mail}
                     actions={
                       <button
-                        onClick={() => save("mail", { emailAddress: mailAddress, emailFromName: mailName, ...(mailPassword ? { emailAppPassword: mailPassword } : {}) })}
+                        onClick={() => save("mail", { emailAddress: mailAddress, emailFromName: mailName, ...(mailPassword ? { emailAppPassword: mailPassword } : {}), ...(brevoKey ? { brevoApiKey: brevoKey } : {}) })}
                         disabled={busy === "mail" || !mailChanged} className={primaryBtn}>
                         <FiSave /> {busy === "mail" ? "Saving..." : "Save email account"}
                       </button>
@@ -338,7 +340,7 @@ export default function Settings() {
                   >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className={labelClass} htmlFor="mail-address">Gmail address</label>
+                        <label className={labelClass} htmlFor="mail-address">Sender address</label>
                         <input id="mail-address" type="email" className={inputClass} value={mailAddress} onChange={(e) => setMailAddress(e.target.value.trim())} />
                       </div>
                       <div>
@@ -346,10 +348,17 @@ export default function Settings() {
                         <input id="mail-name" className={inputClass} value={mailName} onChange={(e) => setMailName(e.target.value)} />
                       </div>
                       <div className="md:col-span-2">
-                        <SecretField key={`mailpw-${s.updatedAt}`} id="mail-password" label="App Password" isSet={s.emailPasswordSet}
+                        <SecretField key={`brevo-${s.updatedAt}`} id="brevo-key" label="Brevo API key" isSet={s.brevoKeySet}
+                          masked={s.brevoKeyMasked} value={brevoKey} onChange={(v) => setBrevoKey(v.trim())} placeholder="xkeysib-..." />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Brevo → SMTP &amp; API → API Keys. The sender address must be verified in Brevo → Senders. When a key is saved, all emails go through Brevo.
+                        </p>
+                      </div>
+                      <div className="md:col-span-2">
+                        <SecretField key={`mailpw-${s.updatedAt}`} id="mail-password" label="Gmail App Password (only without Brevo)" isSet={s.emailPasswordSet}
                           masked={s.emailPasswordMasked} value={mailPassword} onChange={setMailPassword} placeholder="16-letter App Password" />
                         <p className="text-xs text-gray-500 mt-1">
-                          Google Account → Security → 2-Step Verification → App passwords. Not the normal Gmail password.
+                          Google Account → Security → 2-Step Verification → App passwords. Not the normal Gmail password. Does not work on free Render, which blocks Gmail SMTP.
                         </p>
                       </div>
                     </div>

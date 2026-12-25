@@ -8,6 +8,7 @@ as comments until the site is fully tested.
     booking_fee()                -> int   appointment booking fee (INR)
     razorpay_keys()              -> (key_id, key_secret)
     mail_config()                -> (address, app_password, "Name <address>")  system mailbox for all emails
+    brevo_api_key()              -> str   when set, emails go through Brevo instead of Gmail SMTP
     notification_enabled(type)   -> bool  in-app notifications per type
     email_enabled(kind)          -> bool  optional emails (security emails are always sent)
 """
@@ -55,6 +56,7 @@ def _defaults():
     return {
         "emailAddress": "",          # set on the Settings page
         "emailAppPassword": "",
+        "brevoApiKey": "",
         "emailFromName": "EasyTreat Hospital",
         "bookingFee": 100,
         "razorpayKeyId": "",
@@ -72,7 +74,7 @@ def get_settings(fresh=False):
     stored = settings_collection.find_one({"_id": _DOC_ID}) or {}
     merged = _defaults()
     for key in ("bookingFee", "razorpayKeyId", "razorpayKeySecret", "emailAddress", "emailAppPassword",
-                "emailFromName", "updatedAt", "updatedBy"):
+                "brevoApiKey", "emailFromName", "updatedAt", "updatedBy"):
         if stored.get(key) not in (None, ""):
             merged[key] = stored[key]
     for group in ("notifications", "emails"):
@@ -108,9 +110,19 @@ def mail_config():
     return address, password, (f"{name} <{address}>" if name and address else address)
 
 
-def mail_configured():
-    address, password, _ = mail_config()
-    return bool(address and password)
+def mail_sender():
+    """(name, address) every email is sent from."""
+    s = get_settings()
+    return (s.get("emailFromName") or "").strip(), s["emailAddress"]
+
+
+def brevo_api_key():
+    return get_settings()["brevoApiKey"]
+
+
+def mail_configured(s=None):
+    s = s or get_settings()
+    return bool(s["emailAddress"] and (s["brevoApiKey"] or s["emailAppPassword"]))
 
 
 def notification_enabled(notification_type):

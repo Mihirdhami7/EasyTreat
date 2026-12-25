@@ -58,7 +58,7 @@ Every person logs in with their own role and only sees what belongs to their wor
 
 **Services**
 - Razorpay (payments)
-- Gmail (emails)
+- Brevo or Gmail (emails)
 - Docker
 
 ---
@@ -116,7 +116,23 @@ import bcrypt; from datetime import datetime, timezone; from backend.db import u
 users_collection.insert_one({'email': 'you@example.com', 'name': 'Your Name', 'userType': 'SuperAdmin', 'is_active': True,
   'hpassword': bcrypt.hashpw(b'YourPassword', bcrypt.gensalt()).decode(), 'created_at': datetime.now(timezone.utc)})"
 ```
-Log in at **http://localhost:5173/superadmin/login**. In **Settings**, add the Gmail and Razorpay details. Then add a hospital and its admin from **Hospitals**.
+Log in at **http://localhost:5173/superadmin/login**. In **Settings**, add the email (Brevo or Gmail) and Razorpay details. Then add a hospital and its admin from **Hospitals**.
+
+---
+
+## ☁️ Free Deployment (Render + Vercel)
+
+**Backend on Render** (root directory `Backend`, Docker). Environment variables: `SECRET_KEY`, `DEBUG=0`, `ALLOWED_HOSTS=<your-app>.onrender.com`, `FRONTEND_URL=https://<your-site>.vercel.app`, `AUTH_COOKIE_SECURE=1` and the four `MONGO_*` values. In Atlas → Network Access, allow Render's addresses (or `0.0.0.0/0`).
+
+**Frontend on Vercel** (root directory `frontend`), with `VITE_API_BASE_URL=/api`. Put these before the existing rewrite in `vercel.json`:
+```json
+{ "source": "/api/(.*)", "destination": "https://<your-app>.onrender.com/api/$1" },
+{ "source": "/media/(.*)", "destination": "https://<your-app>.onrender.com/media/$1" },
+```
+
+**Emails:** free Render blocks Gmail SMTP. Create a free [Brevo](https://www.brevo.com) account, verify a sender address, create an API key and save both in Super Admin → **Settings → Email**.
+
+**Uploaded files** are stored in MongoDB, so they survive restarts and deploys (max 5 MB per file).
 
 ---
 

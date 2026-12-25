@@ -161,6 +161,11 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "http://127.0.0.1:5173",  # same dev server opened via IP address
 ]
+# The deployed site, plus any extra addresses: CORS_ALLOWED_ORIGINS=https://a.vercel.app,https://b.com
+for _origin in [FRONTEND_URL, *os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")]:
+    _origin = _origin.strip().rstrip("/")
+    if _origin and _origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(_origin)
 
 CORS_ALLOW_METHODS = [
     'DELETE',
@@ -198,7 +203,7 @@ AUTH_COOKIE_NAME = "easytreat_session"
 AUTH_COOKIE_SAMESITE = os.getenv("AUTH_COOKIE_SAMESITE", "Lax")
 AUTH_COOKIE_SECURE = os.getenv("AUTH_COOKIE_SECURE", "0").strip().lower() in ("1", "true", "yes", "on")
 
-# Gmail address / App Password / sender name come from the super admin Settings page (database)
+# Brevo API key or Gmail address / App Password, and the sender name, come from the super admin Settings page (database)
 EMAIL_BACKEND = "backend.mail_backend.SettingsEmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
@@ -237,8 +242,11 @@ REST_FRAMEWORK = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Configure where to store uploaded files
-DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+# Uploaded files are stored in MongoDB, because free hosts wipe the disk on restart (backend/media_storage.py)
+STORAGES = {
+    'default': {'BACKEND': 'backend.media_storage.MongoMediaStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 
 # MongoDB Atlas - every part comes from Backend/.env:
 #   MONGO_USERNAME / MONGO_PASSWORD  the database user (Atlas > Database Access)
