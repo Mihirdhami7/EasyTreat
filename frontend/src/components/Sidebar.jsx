@@ -105,13 +105,6 @@ function Slidebar({ activeTab = "dashboard", setActiveTab = () => {}, userType: 
 
   return (
     <aside className="w-64 shrink-0 h-screen bg-white shadow-md dark:bg-gray-800 flex flex-col">
-      {/* Sidebar Header */}
-      <div className="p-4">
-        <h2 className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-          EasyTreat {userType.charAt(0).toUpperCase() + userType.slice(1)}
-        </h2>
-      </div>
-
       {/* Navigation Menu */}
       <nav className="mt-4 flex-1">
         {navItems.map((item) => {

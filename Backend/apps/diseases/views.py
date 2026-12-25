@@ -63,6 +63,10 @@ class DiseaseListCreateView(APIView):
     def get_permissions(self):
         return [IsSuperAdmin()] if self.request.method == "POST" else [AllowAny()]
 
+    def get_throttles(self):
+        # public list shown on the home page: visitors sharing one network must not run out of requests
+        return [] if self.request.method == "GET" else super().get_throttles()
+
     def get(self, request):
         query = {}
         department = request.query_params.get("department")

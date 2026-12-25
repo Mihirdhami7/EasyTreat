@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import Header from "../components/Header/Header";
 import Footer from "../components/Footer/Footer";
+import ScrollManager from "../components/ScrollManager";
 import Routers from "../routes/Routers";
 
 // Logged-in areas use a full-height app layout (sidebar + scrolling content), so the
@@ -13,7 +14,8 @@ const Layout = () => {
 
   return (
     <>
-      <Header />
+      {!inAppArea && <ScrollManager />}
+      <Header wide={inAppArea} />
       <main>
         <Routers />
       </main>

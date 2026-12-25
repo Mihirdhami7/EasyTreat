@@ -280,6 +280,10 @@ class HospitalListCreateView(ListCreateAPIView):
     authentication_classes = [JWTAuthentication]
     PUBLIC_FIELDS = ("id", "name", "description", "address", "contactNo")
 
+    def get_throttles(self):
+        # public list shown on the home page: visitors sharing one network must not run out of requests
+        return [] if self.request.method == "GET" else super().get_throttles()
+
     def get_permissions(self):
         if self.request.method == 'POST':
             return [IsSuperAdmin()]

@@ -1,6 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import ProtectedRoute from '../components/ProtectedRoute'
 import Home from "../pages/Home/Home"
+import FindCare from "../pages/Public/FindCare"
+import Features from "../pages/Public/Features"
 import Login from "../pages/Auth/Login"
 import SuperAdminLogin from "../pages/Auth/SuperAdminLogin"
 import SignUp from "../pages/Auth/Signup"
@@ -42,6 +44,8 @@ const Routers = () => {
         <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Home />} />
+            <Route path="/features" element={<Features />} />
+            <Route path="/find-care" element={<FindCare />} />
             <Route path="/login" element={<Login />} />
             {/* super admin: email + password only, not linked from the site */}
             <Route path="/superadmin/login" element={<SuperAdminLogin />} />

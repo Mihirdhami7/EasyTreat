@@ -95,3 +95,57 @@ body {
 }
 .dark input::placeholder,
 .dark textarea::placeholder { color: #64748b; }
+
+/* ───────────────────────── Motion and atmosphere ─────────────────────────
+   Entrances use "backwards" fill, so no transform stays on a container afterwards:
+   a leftover transform would break the position:fixed dialogs inside the pages.   */
+html { scroll-behavior: smooth; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@keyframes flow { to { background-position: 200% 50%; } }
+@keyframes ring { from { transform: scale(0.95); opacity: 0.7; } to { transform: scale(1.3); opacity: 0; } }
+
+.ring-pulse { border: 2px solid rgb(37 99 235 / 0.45); animation: ring 3s ease-out infinite; }
+.skeleton {
+  background: linear-gradient(100deg, rgb(148 163 184 / 0.15) 30%, rgb(148 163 184 / 0.35) 50%, rgb(148 163 184 / 0.15) 70%) 0 / 200% 100%;
+  animation: flow 1.6s linear infinite reverse;
+}
+/* blue-green panel behind the previews and numbers */
+.brand-panel { background: linear-gradient(120deg, #2563eb, #0e8074 60%, #16873f); }
+
+/* blue-green openings of the public pages */
+.hero-night { background: linear-gradient(115deg, #2563eb, #1d6fc0 35%, #0e8074 72%, #16873f); }
+/* light openings */
+.hero-light { background: linear-gradient(115deg, #e3eeff, #f7fbff 45%, #e2f8ea); }
+.dark .hero-light { background: linear-gradient(115deg, #0f1e3d, #0f172a 45%, #0d2a22); }
+.dark .hero-night { background: linear-gradient(115deg, #1e3a8a, #134e6f 50%, #14532d); }
+
+/* quiet tinted background for public pages */
+.aurora { background-color: #eff5fc; }
+.dark .aurora { background-color: #0b1220; }
+.marquee { display: flex; width: max-content; animation: marquee 45s linear infinite; }
+.marquee-box:hover .marquee { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.auth-card { animation: pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* light sweep across main buttons */
+.btn-shine { position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-shine:hover { transform: translateY(-2px); }
+.btn-shine:active { transform: scale(0.97); }
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 40%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  transition: left 0.6s;
+}
+.btn-shine:hover::after { left: 120%; }
+.glow-card { transition: transform 0.3s, box-shadow 0.3s; }
+.glow-card:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -20px rgb(37 99 235 / 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -1,25 +1,28 @@
-import Hero from "../../components/Home/Hero"
-import Insights from "../../components/Home/Insights"
-import Features from "../../components/Home/Features"
-import FindDoctor from "../../components/Home/FindDoctor"
-import BookAppointment from "../../components/Home/BookAppointment"
-import PatientSay from "../../components/Home/Testimonials"
-import HealthTips from "../../components/Home/HealthTips"   
+import Hero from "../../components/Home/Hero";
+import CareStrip from "../../components/Home/CareStrip";
+import VisitRecord from "../../components/Home/VisitRecord";
+import Roles from "../../components/Home/Roles";
+import ContactForm from "../../components/Home/ContactForm";
+import HelpSection from "../../components/Home/HelpSection";
+import AboutUs from "../../components/Home/AboutUs";
+import NextStep from "../../components/Home/NextStep";
+import Intro from "../../components/ui/Intro";
+import { usePublicStats } from "../../hooks/usePublicStats";
 
+/** The page tells one story: what everyone gains, the problems of a visit and how they are solved, who we are, where to go next, questions, contact. */
 export default function Home() {
-    return (
-    <div className="min-h-screen flex flex-col">
-        <main className="flex-grow">
-            <Hero />
-            <Insights />
-            <FindDoctor />
-            <BookAppointment />
-            <Features />
-            <HealthTips />
-            <PatientSay />
-        </main>
-    </div>
-    )
+  const stats = usePublicStats();
+  return (
+    <>
+      <Intro />
+      <Hero />
+      <CareStrip stats={stats} />
+      <Roles />
+      <VisitRecord bookingFee={stats.bookingFee} />
+      <AboutUs />
+      <NextStep />
+      <HelpSection />
+      <ContactForm />
+    </>
+  );
 }
-
-

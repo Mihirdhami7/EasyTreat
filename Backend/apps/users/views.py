@@ -15,6 +15,8 @@ from apps.superadmin.invites import invite_user
 
 # Fields that must never be sent to the browser (password hash, codes, invitation token).
 HIDDEN_FIELDS = {"password": 0, "hpassword": 0, "otp": 0, "inviteTokenHash": 0, "inviteExpiresAt": 0}
+# what visitors without login may see of a doctor (no email, phone, address or certificate)
+PUBLIC_DOCTOR_FIELDS = {"name": 1, "department": 1, "hospitalName": 1}
 from apps.accounts.authentication import JWTAuthentication
 from .models import StaffDocument
 from .serializers import PatientCreateSerializer, DoctorStaffSerializer, DoctorApprovalSerializer, DoctorRejectSerializer
@@ -59,7 +61,7 @@ class DoctorListAPIView(APIView):
             if not is_admin_or_superadmin:
                 query["isApproved"] = True
             
-            doctors = list(staff_collection.find(query, HIDDEN_FIELDS))
+            doctors = list(staff_collection.find(query, HIDDEN_FIELDS if is_authenticated else PUBLIC_DOCTOR_FIELDS))
             for doctor in doctors:
                 doctor["_id"] = str(doctor["_id"])
                 if "user_id" in doctor:
@@ -481,7 +483,7 @@ class DoctorByDepartmentAPIView(APIView):
             if not is_admin_or_superadmin:
                 query["isApproved"] = True
             
-            doctors = list(staff_collection.find(query, HIDDEN_FIELDS))
+            doctors = list(staff_collection.find(query, HIDDEN_FIELDS if is_authenticated else PUBLIC_DOCTOR_FIELDS))
             for doctor in doctors:
                 doctor["_id"] = str(doctor["_id"])
                 if "user_id" in doctor:
