@@ -164,6 +164,7 @@ export const SUPERADMIN = {
     SETTINGS:         `${API_BASE}/superadmin/settings/`,
     TEST_RAZORPAY:    `${API_BASE}/superadmin/settings/test-razorpay/`,
     PUBLIC_SETTINGS:  `${API_BASE}/superadmin/public-settings/`,
+    CONTACT:          `${API_BASE}/superadmin/contact/`,
     /** invitation link (no login) */
     SET_PASSWORD:     `${API_BASE}/accounts/set-password/`,
 };

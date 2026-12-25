@@ -1,11 +1,17 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import PropTypes from "prop-types";
 import { useState, useEffect, useRef } from "react";
-import { FiMenu, FiX, FiMoon, FiSun, FiBell, FiUser, FiLogOut, FiGrid } from "react-icons/fi";
+import { FiMenu, FiX, FiMoon, FiSun, FiBell, FiUser, FiLogOut, FiGrid, FiChevronDown } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import { useNotifications, timeAgo } from "../../hooks/useNotifications";
 import { homeForRole } from "../../constants/roles";
+import { NAV } from "../../constants/siteContent";
+import Logo from "../ui/Logo";
 
-export default function Header() {
+const MENU_ITEM = "block w-full text-left px-3 py-2.5 font-semibold text-slate-800 dark:text-slate-100 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors";
+
+/** The one header of the whole site. `wide`: for the logged-in areas with a sidebar, full width and without the public menu. */
+export default function Header({ wide = false }) {
   const { user, token, isAuthenticated, isLoading, logout } = useAuth();
   const {
     items: notifications, unread: unreadCount, fresh, clearFresh,
@@ -20,6 +26,9 @@ export default function Header() {
   const dropdownRef = useRef(null);
   const notifRef = useRef(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => setIsMenuOpen(false), [pathname]);
 
   // ── Theme toggle ──────────────────────────────────────────
   useEffect(() => {
@@ -86,18 +95,20 @@ export default function Header() {
 
   return (
     <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 fixed w-full z-50 h-16">
-      <div className="w-full px-4 sm:px-6 h-full flex items-center justify-between">
+      <div className={`h-full flex items-center justify-between ${wide ? "px-4" : "lg:grid lg:grid-cols-[1fr_auto_1fr] max-w-7xl mx-auto px-5 sm:px-8"}`}>
 
         {/* ── Logo ── */}
-        <Link
-          to="/"
-          className="text-2xl font-bold text-green-600 dark:text-green-400 shrink-0"
-        >
-          EasyTreat
-        </Link>
+        <Link to="/" className="shrink-0 justify-self-start" aria-label="EasyTreat home"><Logo /></Link>
 
-        {/* ── Center/Right Side ── */}
-        <div className="flex items-center gap-3 ml-auto">
+        {/* ── Main menu ── */}
+        {!wide && <nav className="hidden lg:flex items-center gap-1" aria-label="Main menu">
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to} aria-current={pathname === n.to ? "page" : undefined} className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${pathname === n.to ? "text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-900/40" : "text-slate-700 hover:text-blue-700 dark:text-slate-200 dark:hover:text-blue-300"}`}>{n.label}</Link>
+          ))}
+        </nav>}
+
+        {/* ── Right side ── */}
+        <div className="flex items-center gap-1 sm:gap-2.5 justify-self-end -mr-2.5">
 
           {/* Notification Bell - Only show if logged in */}
           {isAuthenticated && (
@@ -117,7 +128,7 @@ export default function Header() {
 
               {/* Notification Dropdown */}
               {showNotifications && (
-                <div className="absolute right-0 top-11 w-96 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl overflow-hidden z-50">
+                <div className="fixed inset-x-4 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-96 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl overflow-hidden z-50">
                   <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Notifications</h2>
                     {unreadCount > 0 && (
@@ -174,7 +185,9 @@ export default function Header() {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setShowDropdown(!showDropdown)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                aria-label="Account menu"
+                aria-expanded={showDropdown}
+                className="flex items-center gap-2.5 px-1.5 sm:px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center text-xs font-semibold text-green-700 dark:text-green-300">
                   {(user?.name || user?.email || "U").slice(0, 2).toUpperCase()}
@@ -187,6 +200,7 @@ export default function Header() {
                     {user?.userType}
                   </p>
                 </div>
+                <FiChevronDown className={`w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform ${showDropdown ? "rotate-180" : ""}`} />
               </button>
 
               {/* Profile Dropdown */}
@@ -245,13 +259,13 @@ export default function Header() {
             <div className="flex items-center gap-2.5">
               <Link
                 to="/login"
-                className="px-4 py-2 text-sm font-medium whitespace-nowrap text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                className="hidden sm:block px-4 py-2 text-sm font-medium whitespace-nowrap text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
               >
                 Login
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 text-sm font-medium whitespace-nowrap text-white rounded-lg bg-gradient-to-r from-blue-600 to-green-500 hover:opacity-90 shadow-sm transition"
+                className="px-4 py-2 text-sm font-medium whitespace-nowrap text-white rounded-lg bg-gradient-to-r from-blue-600 to-green-600 hover:opacity-90 transition"
               >
                 Sign up
               </Link>
@@ -274,7 +288,8 @@ export default function Header() {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-expanded={isMenuOpen}
+            className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label="Toggle menu"
           >
             {isMenuOpen ? (
@@ -306,33 +321,20 @@ export default function Header() {
       )}
 
       {/* Mobile Menu */}
-      {isMenuOpen && isAuthenticated && (
-        <div className="md:hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 px-4 py-3 space-y-2">
-          <Link
-            to={homeForRole(user?.userType)}
-            className="block px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Dashboard
-          </Link>
-          <Link
-            to={getProfileLink()}
-            className="block px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Profile
-          </Link>
-          <button
-            onClick={() => {
-              handleLogout();
-              setIsMenuOpen(false);
-            }}
-            className="w-full text-left px-3 py-2.5 text-sm text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-          >
-            Logout
-          </button>
+      {isMenuOpen && (
+        <div className="lg:hidden bg-white dark:bg-gray-900 border-y border-gray-200 dark:border-gray-700 px-5 sm:px-8 py-3 shadow-lg">
+          {!wide && NAV.map((n) => <Link key={n.to} to={n.to} className={MENU_ITEM}>{n.label}</Link>)}
+          {isAuthenticated ? (
+            <div className={wide ? "" : "mt-2 pt-2 border-t border-gray-200 dark:border-gray-700"}>
+              <Link to={homeForRole(user?.userType)} className={MENU_ITEM}>Dashboard</Link>
+              <Link to={getProfileLink()} className={MENU_ITEM}>Profile</Link>
+              <button onClick={() => { handleLogout(); setIsMenuOpen(false); }} className={`${MENU_ITEM} !text-red-600 dark:!text-red-400`}>Logout</button>
+            </div>
+          ) : <Link to="/login" className={MENU_ITEM}>Login</Link>}
         </div>
       )}
     </header>
   );
 }
+
+Header.propTypes = { wide: PropTypes.bool };

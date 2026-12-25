@@ -72,6 +72,7 @@ products_collection = db["products"]
 temp_products_collection = db["temp_products"]
 diseases_collection = db["diseases"]
 medicine_requests_collection = db["medicine_requests"]
+enquiries_collection = db["enquiries"]  # contact form of the public site
 
 
 def ensure_indexes():

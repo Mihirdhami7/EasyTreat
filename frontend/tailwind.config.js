@@ -6,6 +6,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        brand: { DEFAULT: "#1d4ed8", dark: "#1e3a8a", ink: "#0b1f45" },
         primaryColor: "#0067FF",
         yellowColor: "#FEB60D",
         purpleColor: "#9771FF",
