@@ -1,4 +1,4 @@
-# 🏥 EasyTreat — Hospital Management System
+# 🏥 EasyTreat — Healthcare Management System
 
 EasyTreat runs the daily work of one or more hospitals in one place: booking appointments, writing prescriptions, selling medicines, keeping stock, ordering from suppliers and taking payments.
 
@@ -111,7 +111,7 @@ Open **http://localhost:5173**.
 ### 4. Create the Super Admin (first time only)
 Replace the email, name and password, then run:
 ```bash
-docker exec -it hms_backend python manage.py shell -c "
+docker exec -it easytreat_backend python manage.py shell -c "
 import bcrypt; from datetime import datetime, timezone; from backend.db import users_collection
 users_collection.insert_one({'email': 'you@example.com', 'name': 'Your Name', 'userType': 'SuperAdmin', 'is_active': True,
   'hpassword': bcrypt.hashpw(b'YourPassword', bcrypt.gensalt()).decode(), 'created_at': datetime.now(timezone.utc)})"

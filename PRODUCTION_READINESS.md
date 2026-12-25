@@ -1,4 +1,4 @@
-# HMS: Production Readiness Review & Roadmap
+# EasyTreat: Production Readiness Review & Roadmap
 
 > Review date: 2026-11-01 · Branch: `NewFrontend` (including uncommitted changes)
 > Scope: full read of `Backend/` (Django + DRF + pymongo) and `frontend/` (React + Vite), plus a live check of the MongoDB Atlas cluster.
@@ -366,7 +366,7 @@ MONGO_URI=mongodb+srv://<user>:<pass>@<cluster>/<db>?retryWrites=true&w=majority
 MONGO_DATABASE=hms
 REDIS_URL=
 EMAIL_PROVIDER_API_KEY=
-DEFAULT_FROM_EMAIL=HMS <no-reply@example.com>
+DEFAULT_FROM_EMAIL=EasyTreat <no-reply@example.com>
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 RAZORPAY_WEBHOOK_SECRET=

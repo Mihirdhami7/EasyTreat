@@ -78,7 +78,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col md:flex-row items-center justify-between py-5 gap-3">
           <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} Hospital Management System. All rights reserved.
+            © {new Date().getFullYear()} EasyTreat Healthcare Management System. All rights reserved.
           </p>
           <div className="flex gap-5">
             {["Accessibility", "Sitemap", "Support"].map((item) => (

@@ -108,7 +108,7 @@ function Slidebar({ activeTab = "dashboard", setActiveTab = () => {}, userType: 
       {/* Sidebar Header */}
       <div className="p-4">
         <h2 className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-          HMS {userType.charAt(0).toUpperCase() + userType.slice(1)}
+          EasyTreat {userType.charAt(0).toUpperCase() + userType.slice(1)}
         </h2>
       </div>
 

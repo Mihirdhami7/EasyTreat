@@ -3,7 +3,7 @@ version: '3.8'
 services:
   web:
     build: .
-    container_name: hms_backend
+    container_name: easytreat_backend
     ports:
       - "8000:8000"
     volumes:

@@ -1107,18 +1107,18 @@ class PrescriptionEmailView(APIView):
 #                         <h2>New Prescription Available</h2>
 #                         <p>Dear {data.get('patientName')},</p>
 #                         <p>Dr. {data.get('doctorName')} has created a prescription for you.</p>
-#                         <p>You can view the details in your HMS account.</p>
+#                         <p>You can view the details in your EasyTreat account.</p>
 #                         <p>Best regards,</p>
-#                         <p>HMS Healthcare Team</p>
+#                         <p>EasyTreat Healthcare Team</p>
 #                         <p><small>This is an automated message. Please do not reply.</small></p>
 #                     </body>
 #                 </html>
 #                 """
                 
 #                 email_message = EmailMultiAlternatives(
-#                     subject="HMS - New Prescription Available",
+#                     subject="EasyTreat - New Prescription Available",
 #                     body=message,
-#                     from_email=f'HMS Team <{settings.EMAIL_HOST_USER}>',
+#                     from_email=f'EasyTreat Team <{settings.EMAIL_HOST_USER}>',
 #                     to=[patient_email],
 #                 )
 #                 email_message.content_subtype = "html"
