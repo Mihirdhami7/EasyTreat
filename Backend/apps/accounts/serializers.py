@@ -3,7 +3,7 @@ from datetime import datetime
 from rest_framework import serializers
 
 from backend.db import users_collection
-from .validators import MIN_AGE, check_birth_date
+from .validators import MIN_AGE, check_birth_date, check_upload_size
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
@@ -53,17 +53,17 @@ class RegisterSerializer(serializers.Serializer):
     )
     dateOfBirth = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     hospitalName = serializers.CharField(required=False, allow_blank=True, allow_null=True)
-    photo = serializers.ImageField(required=False, allow_null=True)
+    photo = serializers.ImageField(required=False, allow_null=True, validators=[check_upload_size])
     
     # Doctor-specific fields
     doctorQualification = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     doctorSpecialization = serializers.CharField(required=False, allow_blank=True, allow_null=True)
-    doctorCertificate = serializers.FileField(required=False, allow_null=True)
+    doctorCertificate = serializers.FileField(required=False, allow_null=True, validators=[check_upload_size])
     
     # Supplier-specific fields
     companyName = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     companyStartingDate = serializers.CharField(required=False, allow_blank=True, allow_null=True)
-    companyLicense = serializers.FileField(required=False, allow_null=True)
+    companyLicense = serializers.FileField(required=False, allow_null=True, validators=[check_upload_size])
 
     def validate_email(self, value):
         """Lowercase and trim email"""
@@ -251,18 +251,18 @@ class UserProfileSerializer(serializers.Serializer):
     )
     dateOfBirth = serializers.CharField(required=False, allow_null=True)
     hospitalName = serializers.CharField(required=False, allow_null=True)
-    photo = serializers.ImageField(required=False, allow_null=True, write_only=True)
+    photo = serializers.ImageField(required=False, allow_null=True, validators=[check_upload_size], write_only=True)
     
     # Doctor fields
     doctorQualification = serializers.CharField(required=False, allow_null=True)
     doctorSpecialization = serializers.CharField(required=False, allow_null=True)
-    doctorCertificate = serializers.FileField(required=False, allow_null=True, write_only=True)
+    doctorCertificate = serializers.FileField(required=False, allow_null=True, validators=[check_upload_size], write_only=True)
     isApproved = serializers.BooleanField(read_only=True)
     
     # Supplier fields
     companyName = serializers.CharField(required=False, allow_null=True)
     companyStartingDate = serializers.CharField(required=False, allow_null=True)
-    companyLicense = serializers.FileField(required=False, allow_null=True, write_only=True)
+    companyLicense = serializers.FileField(required=False, allow_null=True, validators=[check_upload_size], write_only=True)
     
     # Read-only fields
     is_active = serializers.BooleanField(read_only=True)

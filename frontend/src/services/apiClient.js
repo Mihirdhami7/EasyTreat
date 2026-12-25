@@ -13,7 +13,8 @@ import { API_BASE } from "./endpoints";
 
 const apiClient = axios.create({
     // no baseURL: every address in endpoints.js already starts with API_BASE
-    timeout: 30000,
+    // the free Render server sleeps when idle and needs about a minute to wake up
+    timeout: 90000,
     // send the httpOnly login session cookie (set by the server at login) with every request
     withCredentials: true,
     headers: {

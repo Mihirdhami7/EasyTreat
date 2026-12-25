@@ -3,7 +3,7 @@ Platform settings for the super admin (no more hard-coded fee / payment keys).
 
     GET  /api/superadmin/settings/               current settings (Razorpay secret is masked)
     PUT  /api/superadmin/settings/               {bookingFee?, razorpayKeyId?, razorpayKeySecret?, emailAddress?,
-                                                  emailAppPassword?, emailFromName?, notifications?, emails?}
+                                                  emailAppPassword?, brevoApiKey?, emailFromName?, notifications?, emails?}
     POST /api/superadmin/settings/test-razorpay/ {razorpayKeyId?, razorpayKeySecret?} -> checks the keys with Razorpay
     GET  /api/superadmin/public-settings/        (no login) values the patient / reception pages need
 """
@@ -18,7 +18,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.authentication import JWTAuthentication
 from apps.accounts.permissions import IsSuperAdmin
-from backend.platform_settings import EMAIL_TYPES, NOTIFICATION_TYPES, get_settings, update_settings
+from backend.platform_settings import EMAIL_TYPES, NOTIFICATION_TYPES, get_settings, mail_configured, update_settings
 
 logger = logging.getLogger(__name__)
 KEY_ID_RE = re.compile(r"^rzp_(test|live)_[A-Za-z0-9]{6,}$")
@@ -52,7 +52,9 @@ def _public(s):
         "emailFromName": s["emailFromName"],
         "emailPasswordMasked": _mask(s["emailAppPassword"]),
         "emailPasswordSet": bool(s["emailAppPassword"]),
-        "mailbox": {"configured": bool(s["emailAddress"] and s["emailAppPassword"]), "address": s["emailAddress"]},
+        "brevoKeyMasked": _mask(s["brevoApiKey"]),
+        "brevoKeySet": bool(s["brevoApiKey"]),
+        "mailbox": {"configured": mail_configured(s), "address": s["emailAddress"]},
         "updatedAt": s.get("updatedAt").isoformat() + "Z" if s.get("updatedAt") else None,
         "updatedBy": s.get("updatedBy"),
     }
@@ -100,6 +102,11 @@ class SettingsView(APIView):
             if len(app_password) < 8:
                 return Response({"status": "error", "message": "The App Password looks too short (Gmail gives 16 letters)."}, status=400)
             changes["emailAppPassword"] = app_password
+        brevo_key = str(data.get("brevoApiKey") or "").strip()
+        if brevo_key:  # empty = keep the saved key
+            if not brevo_key.startswith("xkeysib-"):
+                return Response({"status": "error", "message": "Brevo API key looks wrong (it starts with xkeysib-). The SMTP key does not work here."}, status=400)
+            changes["brevoApiKey"] = brevo_key
         current = get_settings(fresh=True)
         for group, allowed in (("notifications", NOTIFICATION_TYPES), ("emails", EMAIL_TYPES)):
             if isinstance(data.get(group), dict):

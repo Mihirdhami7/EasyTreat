@@ -6,6 +6,8 @@ pymongo
 dnspython
 bcrypt
 razorpay
+requests
+gunicorn
 PyJWT
 Pillow>=10.0.0
 fpdf2==2.8.1
