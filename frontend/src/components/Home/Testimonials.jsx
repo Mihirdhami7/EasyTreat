@@ -3,7 +3,7 @@ import PropTypes from "prop-types"
 import { ChevronLeft, ChevronRight, Star } from "lucide-react"
 
 const testimonials = [
-  { text: "This HMS has revolutionized our hospital operations. It's intuitive, efficient, and the support team is outstanding.", name: "Dr. Sarah Johnson", role: "Cardiologist", initials: "SJ", rating: 5, color: "from-blue-400 to-blue-600" },
+  { text: "EasyTreat has revolutionized our hospital operations. It's intuitive, efficient, and the support team is outstanding.", name: "Dr. Sarah Johnson", role: "Cardiologist", initials: "SJ", rating: 5, color: "from-blue-400 to-blue-600" },
   { text: "The analytics dashboard provides invaluable insights for decision-making. We reduced admin overhead by 40% in the first quarter.", name: "John Smith", role: "Hospital Administrator", initials: "JS", rating: 5, color: "from-purple-400 to-purple-600" },
   { text: "Booking appointments and accessing my medical records has never been easier. I feel more in control of my health.", name: "Emily Brown", role: "Patient", initials: "EB", rating: 4, color: "from-pink-400 to-pink-600" },
   { text: "The system's reliability and user-friendly interface have significantly improved our patient satisfaction scores.", name: "Dr. Michael Chen", role: "Chief Medical Officer", initials: "MC", rating: 5, color: "from-green-400 to-green-600" },

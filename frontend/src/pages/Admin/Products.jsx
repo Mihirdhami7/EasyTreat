@@ -273,7 +273,7 @@ const Products = () => {
       key: razorpay_key_id,
       amount: razorpay_order?.amount,
       currency: razorpay_order?.currency || "INR",
-      name: "HMS Healthcare",
+      name: "EasyTreat Healthcare",
       description: `${order.orderNumber} · ${order.supplier_company}`,
       order_id: razorpay_order?.id,
       handler: async (paymentResult) => {

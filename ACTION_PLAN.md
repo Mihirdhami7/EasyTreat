@@ -1,4 +1,4 @@
-# HMS — Action Plan to a Working Demo on Vercel
+# EasyTreat — Action Plan to a Working Demo on Vercel
 
 Goal: every role logs in, sees clean real data, booking works end to end, no hardcoded values,
 no errors, frontend + backend both deployed on Vercel. **No layout changes.** Then the project is done.

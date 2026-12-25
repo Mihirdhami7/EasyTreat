@@ -42,13 +42,13 @@ const normalizeUser = (userData) =>
     userData ? { ...userData, userType: normalizeRole(userData.userType) } : null;
 
 // Tells the other open tabs about a login / logout (no data is stored anywhere).
-const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("hms_auth") : null;
+const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("easytreat_auth") : null;
 const tellOtherTabs = (message) => channel?.postMessage(message);
 
 // Older versions kept the login in browser storage — remove those copies once.
 try {
-    sessionStorage.removeItem("hms_auth");
-    localStorage.removeItem("hms_auth");
+    sessionStorage.removeItem("easytreat_auth");
+    localStorage.removeItem("easytreat_auth");
 } catch {
     /* storage not available */
 }

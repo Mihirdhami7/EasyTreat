@@ -194,7 +194,7 @@ SESSION_EXPIRY_HOURS = 4
 # Local dev (localhost:5173 -> localhost:8000) is same-site, so Lax works over http.
 # Production with the site and the API on different domains needs AUTH_COOKIE_SAMESITE=None
 # and AUTH_COOKIE_SECURE=1 (https).
-AUTH_COOKIE_NAME = "hms_session"
+AUTH_COOKIE_NAME = "easytreat_session"
 AUTH_COOKIE_SAMESITE = os.getenv("AUTH_COOKIE_SAMESITE", "Lax")
 AUTH_COOKIE_SECURE = os.getenv("AUTH_COOKIE_SECURE", "0").strip().lower() in ("1", "true", "yes", "on")
 

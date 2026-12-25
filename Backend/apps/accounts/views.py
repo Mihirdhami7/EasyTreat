@@ -231,11 +231,11 @@ class RegisterUserAPIView(generics.CreateAPIView):
             raise Exception("system mailbox not configured (super admin Settings -> Email account)")
         
         display = name or email.split("@", 1)[0]
-        text = f"Hello {display},\nYour OTP for HMS registration is: {otp}\n\nThis OTP will expire in 2 minutes."
-        html = f"<p>Hello {display},</p><p>Your OTP for HMS registration is: <strong>{otp}</strong></p><p>This OTP will expire in 2 minutes.</p>"
+        text = f"Hello {display},\nYour OTP for EasyTreat registration is: {otp}\n\nThis OTP will expire in 2 minutes."
+        html = f"<p>Hello {display},</p><p>Your OTP for EasyTreat registration is: <strong>{otp}</strong></p><p>This OTP will expire in 2 minutes.</p>"
         
         msg = EmailMultiAlternatives(
-            subject="HMS - Email Verification OTP",
+            subject="EasyTreat - Email Verification OTP",
             body=text,
             from_email=settings.EMAIL_HOST_USER,
             to=[email],
