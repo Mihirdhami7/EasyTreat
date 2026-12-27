@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNotifications, timeAgo } from "../../hooks/useNotifications";
 import { homeForRole } from "../../constants/roles";
 import { NAV } from "../../constants/siteContent";
+import { useSidebar } from "../../context/SidebarContext";
 import Logo from "../ui/Logo";
 
 const MENU_ITEM = "block w-full text-left px-3 py-2.5 font-semibold text-slate-800 dark:text-slate-100 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors";
@@ -22,6 +23,7 @@ export default function Header({ wide = false }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
   const [loggingOut, setLoggingOut] = useState(false);
+  const { open: sidebarOpen, toggle: toggleSidebar } = useSidebar();
 
   const dropdownRef = useRef(null);
   const notifRef = useRef(null);
@@ -40,8 +42,8 @@ export default function Header({ wide = false }) {
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await logout();
       navigate("/", { replace: true });
+      await logout();
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
@@ -98,7 +100,21 @@ export default function Header({ wide = false }) {
       <div className={`h-full flex items-center justify-between ${wide ? "px-4" : "lg:grid lg:grid-cols-[1fr_auto_1fr] max-w-7xl mx-auto px-5 sm:px-8"}`}>
 
         {/* ── Logo ── */}
-        <Link to="/" className="shrink-0 justify-self-start" aria-label="EasyTreat home"><Logo /></Link>
+        <div className="flex items-center gap-1 shrink-0 justify-self-start">
+          {/* Dashboard menu (sidebar drawer) on phones and tablets */}
+          {wide && isAuthenticated && (
+            <button
+              onClick={toggleSidebar}
+              aria-expanded={sidebarOpen}
+              aria-controls="app-sidebar"
+              aria-label="Dashboard menu"
+              className="lg:hidden w-10 h-10 -ml-2 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            >
+              {sidebarOpen ? <FiX className="w-6 h-6" /> : <FiMenu className="w-6 h-6" />}
+            </button>
+          )}
+          <Link to="/" aria-label="EasyTreat home"><Logo /></Link>
+        </div>
 
         {/* ── Main menu ── */}
         {!wide && <nav className="hidden lg:flex items-center gap-1" aria-label="Main menu">
@@ -259,13 +275,13 @@ export default function Header({ wide = false }) {
             <div className="flex items-center gap-2.5">
               <Link
                 to="/login"
-                className="hidden sm:block px-4 py-2 text-sm font-medium whitespace-nowrap text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium whitespace-nowrap rounded-lg transition max-sm:text-white max-sm:bg-gradient-to-r max-sm:from-blue-600 max-sm:to-green-600 sm:text-gray-700 sm:dark:text-gray-300 sm:hover:bg-gray-100 sm:dark:hover:bg-gray-800"
               >
                 Login
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 text-sm font-medium whitespace-nowrap text-white rounded-lg bg-gradient-to-r from-blue-600 to-green-600 hover:opacity-90 transition"
+                className="hidden sm:block px-4 py-2 text-sm font-medium whitespace-nowrap text-white rounded-lg bg-gradient-to-r from-blue-600 to-green-600 hover:opacity-90 transition"
               >
                 Sign up
               </Link>
@@ -285,8 +301,8 @@ export default function Header({ wide = false }) {
             )}
           </button>
 
-          {/* Mobile Menu Toggle */}
-          <button
+          {/* Mobile Menu Toggle (dashboards use the sidebar button and the account menu instead) */}
+          {!(wide && isAuthenticated) && <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-expanded={isMenuOpen}
             className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
@@ -297,13 +313,13 @@ export default function Header({ wide = false }) {
             ) : (
               <FiMenu className="w-5 h-5" />
             )}
-          </button>
+          </button>}
         </div>
       </div>
 
       {/* New notification popup (push-style) */}
       {fresh.length > 0 && (
-        <div className="fixed top-20 right-4 z-[60] w-80 space-y-2">
+        <div className="fixed top-20 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] space-y-2">
           {fresh.slice(0, 3).map((n) => (
             <button
               key={n.id}
@@ -321,7 +337,7 @@ export default function Header({ wide = false }) {
       )}
 
       {/* Mobile Menu */}
-      {isMenuOpen && (
+      {isMenuOpen && !(wide && isAuthenticated) && (
         <div className="lg:hidden bg-white dark:bg-gray-900 border-y border-gray-200 dark:border-gray-700 px-5 sm:px-8 py-3 shadow-lg">
           {!wide && NAV.map((n) => <Link key={n.to} to={n.to} className={MENU_ITEM}>{n.label}</Link>)}
           {isAuthenticated ? (
@@ -330,7 +346,7 @@ export default function Header({ wide = false }) {
               <Link to={getProfileLink()} className={MENU_ITEM}>Profile</Link>
               <button onClick={() => { handleLogout(); setIsMenuOpen(false); }} className={`${MENU_ITEM} !text-red-600 dark:!text-red-400`}>Logout</button>
             </div>
-          ) : <Link to="/login" className={MENU_ITEM}>Login</Link>}
+          ) : <Link to="/register" className={`${MENU_ITEM} sm:hidden`}>Sign up</Link>}
         </div>
       )}
     </header>

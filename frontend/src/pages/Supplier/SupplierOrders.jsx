@@ -235,18 +235,18 @@ const SupplierOrders = () => {
     <div className={PAGE_FRAME}>
       <Slidebar activeTab="orders" />
 
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Stock Orders</h1>
+              <h1 className="page-title">Stock Orders</h1>
               <p className="text-sm text-gray-500">Each hospital order holds all products it needs from you — fulfil the whole order, the hospital pays it in one payment</p>
             </div>
             <button
               onClick={fetchOrders}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm"
+              className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-blue-700 hover:bg-blue-50 shadow-sm"
             >
               <FiRefreshCw className={loading ? "animate-spin" : ""} /> Refresh
             </button>
@@ -266,7 +266,7 @@ const SupplierOrders = () => {
           )}
 
           {/* Order summary (click to filter) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-ui">
             <StatCard icon="📥" label="New Orders" value={v(stats.requested)} sub="Waiting for you to fulfil" onClick={() => setStatusFilter("requested")} active={statusFilter === "requested"} />
             <StatCard icon="⏳" label="Awaiting Payment" value={v(stats.processing)} sub={`${money(stats.awaitingPayment)} to receive`} onClick={() => setStatusFilter("processing")} active={statusFilter === "processing"} />
             <StatCard icon="✅" label="Paid" value={v(stats.completed)} sub="Completed orders" onClick={() => setStatusFilter("completed")} active={statusFilter === "completed"} />
@@ -283,7 +283,7 @@ const SupplierOrders = () => {
                   <button
                     key={s}
                     onClick={() => setStatusFilter(s)}
-                    className={`px-2.5 py-1 text-xs rounded-md ${statusFilter === s ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}
+                    className={`px-2.5 py-1 text-xs rounded-md  ${statusFilter === s ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}
                   >
                     {s === "all" ? "All" : STATUS_LABELS[s]}
                   </button>
@@ -305,16 +305,16 @@ const SupplierOrders = () => {
               <Empty text={loading ? "Loading orders…" : "No orders found."} />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="data-table">
                   <thead>
-                    <tr className="text-left text-gray-500 border-b border-gray-200">
-                      <th className="py-2 pr-3 font-medium">Order</th>
-                      <th className="py-2 pr-3 font-medium">Hospital</th>
-                      <th className="py-2 pr-3 font-medium">Products</th>
-                      <th className="py-2 pr-3 font-medium">Strips</th>
-                      <th className="py-2 pr-3 font-medium">Amount</th>
-                      <th className="py-2 pr-3 font-medium">Status</th>
-                      <th className="py-2 font-medium text-right">Action</th>
+                    <tr>
+                      <th>Order</th>
+                      <th>Hospital</th>
+                      <th>Products</th>
+                      <th>Strips</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th className="text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -323,22 +323,22 @@ const SupplierOrders = () => {
                       const open = expanded === id;
                       return (
                         <Fragment key={id}>
-                          <tr className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer" onClick={() => setExpanded(open ? null : id)}>
-                            <td className="py-2.5 pr-3">
+                          <tr className="hover:bg-gray-50 cursor-pointer" onClick={() => setExpanded(open ? null : id)}>
+                            <td>
                               <p className="font-medium text-gray-800 flex items-center gap-1">
                                 {open ? <FiChevronDown /> : <FiChevronRight />}{o.orderNumber}
                               </p>
                               <p className="text-xs text-gray-500 pl-5">{formatDate(o.order_date)}</p>
                             </td>
-                            <td className="py-2.5 pr-3 text-gray-700">{o.hospitalName}</td>
-                            <td className="py-2.5 pr-3 text-gray-700">
+                            <td className="text-gray-700">{o.hospitalName}</td>
+                            <td className="text-gray-700">
                               {orderTitle(o)}
                               <p className="text-xs text-gray-400">{o.item_count} product{o.item_count === 1 ? "" : "s"}</p>
                             </td>
-                            <td className="py-2.5 pr-3 text-gray-700">{orderQty(o)}</td>
-                            <td className="py-2.5 pr-3 text-gray-800 font-medium">{money(orderAmount(o))}</td>
-                            <td className="py-2.5 pr-3"><OrderStatus status={o.status} /></td>
-                            <td className="py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                            <td className="text-gray-700">{orderQty(o)}</td>
+                            <td className="text-gray-800 font-medium">{money(orderAmount(o))}</td>
+                            <td><OrderStatus status={o.status} /></td>
+                            <td className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                               {(o.status || "requested") === "requested" ? (
                                 <span className="inline-flex gap-2">
                                   <button
@@ -362,28 +362,28 @@ const SupplierOrders = () => {
                             </td>
                           </tr>
                           {open && (
-                            <tr className="border-b border-gray-100 bg-gray-50/60">
+                            <tr className="bg-gray-50/60">
                               <td colSpan={7} className="px-4 py-3">
-                                <table className="w-full text-xs">
+                                <table className="data-table">
                                   <thead>
-                                    <tr className="text-left text-gray-500">
-                                      <th className="py-1 pr-3 font-medium">Product</th>
-                                      <th className="py-1 pr-3 font-medium">Ordered</th>
-                                      <th className="py-1 pr-3 font-medium">Sent</th>
-                                      <th className="py-1 pr-3 font-medium">Price / strip</th>
-                                      <th className="py-1 pr-3 font-medium">Expiry</th>
-                                      <th className="py-1 font-medium text-right">Line total</th>
+                                    <tr>
+                                      <th>Product</th>
+                                      <th>Ordered</th>
+                                      <th>Sent</th>
+                                      <th>Price / strip</th>
+                                      <th>Expiry</th>
+                                      <th className="text-right">Line total</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {o.items.map((i) => (
                                       <tr key={i.product_id}>
-                                        <td className="py-1 pr-3 text-gray-800">{i.product_name} <span className="text-gray-400">{i.product_type}</span></td>
-                                        <td className="py-1 pr-3">{i.quantity_ordered}</td>
-                                        <td className="py-1 pr-3">{o.status === "requested" || o.status === "cancelled" ? "—" : i.quantity_fulfilled}</td>
-                                        <td className="py-1 pr-3">₹{i.price_per_strip}</td>
-                                        <td className="py-1 pr-3">{i.expiry_date ? formatDate(i.expiry_date) : "—"}</td>
-                                        <td className="py-1 text-right">{money((o.status === "requested" ? i.quantity_ordered : i.quantity_fulfilled) * i.price_per_strip)}</td>
+                                        <td className="text-gray-800">{i.product_name} <span className="text-gray-400">{i.product_type}</span></td>
+                                        <td>{i.quantity_ordered}</td>
+                                        <td>{o.status === "requested" || o.status === "cancelled" ? "—" : i.quantity_fulfilled}</td>
+                                        <td>₹{i.price_per_strip}</td>
+                                        <td>{i.expiry_date ? formatDate(i.expiry_date) : "—"}</td>
+                                        <td className="text-right">{money((o.status === "requested" ? i.quantity_ordered : i.quantity_fulfilled) * i.price_per_strip)}</td>
                                       </tr>
                                     ))}
                                   </tbody>
@@ -416,7 +416,7 @@ const SupplierOrders = () => {
                   <button
                     key={r.key}
                     onClick={() => setRange(r.key)}
-                    className={`px-2.5 py-1 text-xs rounded-md ${range === r.key ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}
+                    className={`px-2.5 py-1 text-xs rounded-md  ${range === r.key ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}
                   >
                     {r.label}
                   </button>
@@ -441,7 +441,7 @@ const SupplierOrders = () => {
             )}
           </Card>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card title="Order status" subtitle="All orders">
               {statusPie.length === 0 ? (
                 <Empty text={loading ? "Loading…" : "No orders yet."} />
@@ -510,13 +510,13 @@ const SupplierOrders = () => {
           size="max-w-4xl"
           footer={
             <>
-              <button onClick={() => setFulfilOrder(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
+              <button onClick={() => setFulfilOrder(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">
                 Cancel
               </button>
               <button
                 onClick={submitFulfil}
                 disabled={saving}
-                className="px-5 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2"
+                className="btn-size text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2"
               >
                 {saving ? <><FiRefreshCw className="animate-spin" /> Sending...</> : <><FiTruck /> Send order · {money(fulfilTotal)}</>}
               </button>
@@ -527,40 +527,40 @@ const SupplierOrders = () => {
             Enter what you are sending for every product. Put 0 for a product you cannot supply. The hospital pays the total once.
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="data-table">
               <thead>
-                <tr className="text-left text-gray-500 border-b border-gray-200">
-                  <th className="py-2 pr-3 font-medium">Product</th>
-                  <th className="py-2 pr-3 font-medium">Ordered</th>
-                  <th className="py-2 pr-3 font-medium w-28">Send</th>
-                  <th className="py-2 pr-3 font-medium w-32">Price / strip (₹)</th>
-                  <th className="py-2 pr-3 font-medium w-40">Expiry date</th>
-                  <th className="py-2 font-medium text-right">Total</th>
+                <tr>
+                  <th>Product</th>
+                  <th>Ordered</th>
+                  <th className="w-28">Send</th>
+                  <th className="w-32">Price / strip (₹)</th>
+                  <th className="w-40">Expiry date</th>
+                  <th className="text-right">Total</th>
                 </tr>
               </thead>
               <tbody>
                 {lines.map((l, idx) => {
                   const qty = Number(l.quantity_fulfilled) || 0;
                   return (
-                    <tr key={l.product_id} className="border-b border-gray-100 last:border-0">
-                      <td className="py-2 pr-3">
+                    <tr key={l.product_id}>
+                      <td>
                         <p className="font-medium text-gray-800">{l.product_name}</p>
                         <p className="text-xs text-gray-500">{l.product_type}</p>
                       </td>
-                      <td className="py-2 pr-3 text-gray-700">{l.quantity_ordered}</td>
-                      <td className="py-2 pr-3">
+                      <td className="text-gray-700">{l.quantity_ordered}</td>
+                      <td>
                         <input type="number" min="0" max={l.quantity_ordered} value={l.quantity_fulfilled}
                           onChange={(e) => setLine(idx, "quantity_fulfilled", e.target.value)} className={inputClass} />
                       </td>
-                      <td className="py-2 pr-3">
+                      <td>
                         <input type="number" min="0" step="0.01" value={l.price_per_strip} disabled={qty === 0}
                           onChange={(e) => setLine(idx, "price_per_strip", e.target.value)} className={inputClass} />
                       </td>
-                      <td className="py-2 pr-3">
+                      <td>
                         <DateField min="today" value={l.expiry_date} disabled={qty === 0}
                           onChange={(v) => setLine(idx, "expiry_date", v)} />
                       </td>
-                      <td className="py-2 text-right text-gray-800">{money(qty * (Number(l.price_per_strip) || 0))}</td>
+                      <td className="text-right text-gray-800">{money(qty * (Number(l.price_per_strip) || 0))}</td>
                     </tr>
                   );
                 })}
@@ -595,10 +595,10 @@ const SupplierOrders = () => {
           size="max-w-md"
           footer={
             <>
-              <button onClick={() => setDeclineOrder(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
+              <button onClick={() => setDeclineOrder(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">
                 Keep order
               </button>
-              <button onClick={submitDecline} disabled={saving} className="px-5 py-2 rounded-lg text-white bg-red-600 hover:bg-red-700 disabled:opacity-60">
+              <button onClick={submitDecline} disabled={saving} className="btn-size text-white bg-red-600 hover:bg-red-700 disabled:opacity-60">
                 {saving ? "Declining..." : "Decline order"}
               </button>
             </>

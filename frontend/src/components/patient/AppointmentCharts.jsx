@@ -95,9 +95,9 @@ export default function AppointmentCharts({ appointments, loading }) {
   const inRange = monthly.reduce((sum, m) => sum + m.scheduled, 0);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-ui">
       {/* Bar chart */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 md:col-span-2">
+      <div className="card md:col-span-2">
         <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <p className="text-sm font-semibold text-gray-800 mb-1">Appointment History</p>
@@ -136,7 +136,7 @@ export default function AppointmentCharts({ appointments, loading }) {
       </div>
 
       {/* Status donut */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-4">
+      <div className="card flex flex-col gap-4">
         <div>
           <p className="text-sm font-semibold text-gray-800 mb-1">Appointment Status</p>
           <p className="text-xs text-gray-400">All your appointments</p>

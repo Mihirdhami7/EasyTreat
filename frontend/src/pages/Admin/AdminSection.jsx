@@ -56,12 +56,12 @@ function StatCard({ icon, label, value, sub, onClick }) {
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className="text-left bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4 enabled:hover:shadow-md enabled:hover:border-blue-200 transition"
+      className="text-left bg-white rounded-2xl p-3 sm:p-5 border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-4 enabled:hover:shadow-md enabled:hover:border-blue-200 transition"
     >
-      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-2xl shrink-0">{icon}</div>
+      <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-lg sm:text-2xl shrink-0">{icon}</div>
       <div className="min-w-0">
         <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-        <p className="text-2xl font-bold text-gray-800 leading-tight">{value}</p>
+        <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
         {sub && <p className="text-xs text-gray-400 mt-0.5 truncate">{sub}</p>}
       </div>
     </button>
@@ -78,11 +78,11 @@ StatCard.propTypes = {
 
 function Card({ title, subtitle, right, children, className = "" }) {
   return (
-    <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-5 ${className}`}>
+    <div className={`card ${className}`}>
       {(title || right) && (
         <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
           <div>
-            {title && <p className="text-sm font-semibold text-gray-800">{title}</p>}
+            {title && <p className="section-title">{title}</p>}
             {subtitle && <p className="text-xs text-gray-400">{subtitle}</p>}
           </div>
           {right}
@@ -254,17 +254,17 @@ function AdminSection() {
   ].filter((x) => x.count > 0);
 
   return (
-    <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Hospital information */}
-          <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-4 sm:p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-4 min-w-0">
               <div className="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center text-3xl shrink-0">🏥</div>
               <div className="min-w-0">
                 <p className="text-xs uppercase tracking-wide text-white/80">Hospital administration</p>
-                <h1 className="text-2xl font-bold">{hospital?.name || hospitalName || "—"}</h1>
+                <h1 className="banner-title">{hospital?.name || hospitalName || "—"}</h1>
                 {hospital?.description && <p className="text-sm text-white/90 mt-1">{hospital.description}</p>}
                 <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/85 mt-2">
                   {hospital?.address && <span>📍 {hospital.address}</span>}
@@ -293,7 +293,7 @@ function AdminSection() {
           )}
 
           {/* Overview cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-ui">
             <StatCard icon="📅" label="Today's Appointments" value={v(stats.today)} sub={`${stats.upcoming} upcoming approved`} onClick={() => navigate("/admin/reception")} />
             <StatCard icon="⏳" label="Pending Requests" value={v(stats.pending)} sub="Waiting for doctor approval" onClick={() => navigate("/admin/reception")} />
             <StatCard icon="💊" label="To Dispense" value={v(data.prescriptions.length)} sub="Prescriptions not billed yet" onClick={() => navigate("/admin/givemedicine")} />
@@ -305,7 +305,7 @@ function AdminSection() {
           </div>
 
           {/* Needs attention + recent activity */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-ui">
             <Card title="Needs attention" subtitle="Open items across the hospital">
               {loading ? (
                 <Empty text="Loading…" />
@@ -357,7 +357,7 @@ function AdminSection() {
           </div>
 
           {/* Appointments over time + status */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card
               className="xl:col-span-2"
               title="Appointments over time"
@@ -368,7 +368,7 @@ function AdminSection() {
                     <button
                       key={r.key}
                       onClick={() => setRange(r.key)}
-                      className={`px-3 py-1.5 ${range === r.key ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}
+                      className={`px-3 py-1.5  ${range === r.key ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}
                     >
                       {r.label}
                     </button>
@@ -421,7 +421,7 @@ function AdminSection() {
           </div>
 
           {/* Departments, stock orders, booking fees */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card title="Appointments by department" subtitle="All time">
               {byDepartment.length === 0 ? (
                 <Empty text={loading ? "Loading…" : "No appointments yet."} />

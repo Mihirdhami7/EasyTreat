@@ -10,10 +10,10 @@ const VOICES = [
 
 export default function PatientVoices() {
   return (
-    <section className="aurora py-16">
+    <section className="aurora py-10 sm:py-16">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal><h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-ink dark:text-white">What our patients say</h2></Reveal>
-        <div className="mt-10 grid md:grid-cols-3 gap-5">
+        <div className="mt-6 sm:mt-10 grid md:grid-cols-3 gap-5">
           {VOICES.map(({ icon: Icon, who, text }, i) => (
             <Reveal key={who} delay={i * 0.1} className="h-full">
               <figure className="h-full flex flex-col rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6 sm:p-7 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/10">

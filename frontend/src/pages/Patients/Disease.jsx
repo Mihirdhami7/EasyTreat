@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { listDiseases } from "../../services/diseaseService";
 import { pickList } from "../../services/apiClient";
 import Slidebar from "../../components/Sidebar";
+import { diseaseImage } from "../../constants/images";
 
 // Static health tips (general guidance, not patient data)
 const HEALTH_TIPS = [
@@ -48,33 +49,32 @@ const Disease = () => {
     selectedDepartment === "all" ? catalogue : diseases[selectedDepartment] || [];
 
   return (
-    <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
       
-      <div className="flex-1 p-6 overflow-y-auto">
-        <h2 className="text-3xl font-bold mb-6 flex items-center text-blue-700">
-          
+      <div className="page-body">
+        <h2 className="page-title mb-4 flex items-center">
           Common Diseases & Conditions
         </h2>
 
         {/* Daily health tips (moved here from the patient dashboard) */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-6">
-          <h3 className="text-sm font-semibold text-gray-800 mb-4">Daily Health Tips</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="card mb-4">
+          <h3 className="section-title mb-3">Daily Health Tips</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2">
             {HEALTH_TIPS.map(({ icon, tip }) => (
-              <div key={tip} className="bg-gradient-to-br from-blue-50 to-green-50 rounded-xl p-3 text-center">
-                <div className="text-2xl mb-2">{icon}</div>
-                <p className="text-xs text-gray-600 leading-relaxed">{tip}</p>
+              <div key={tip} className="bg-gradient-to-br from-blue-50 to-green-50 rounded-xl px-3 py-2 flex items-center gap-3">
+                <div className="text-xl shrink-0">{icon}</div>
+                <p className="text-xs text-gray-600 leading-snug">{tip}</p>
               </div>
             ))}
           </div>
         </div>
 
          {/* Department Tabs */}
-        <div className="flex space-x-4 mb-6 overflow-x-auto py-2">
+        <div className="no-scrollbar flex gap-2 sm:gap-3 mb-3 overflow-x-auto py-2 -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             onClick={() => setSelectedDepartment("all")}
-            className={`px-6 py-3 rounded-lg border-2 transition-all duration-300 ${
+            className={`shrink-0 whitespace-nowrap btn-size border transition-all duration-300 ${
               selectedDepartment === "all"
                 ? "bg-blue-500 text-white border-blue-600 shadow-md"
                 : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
@@ -86,7 +86,7 @@ const Disease = () => {
             <button
               key={department}
               onClick={() => setSelectedDepartment(department)}
-              className={`px-6 py-3 rounded-lg border-2 transition-all duration-300 ${
+              className={`shrink-0 whitespace-nowrap btn-size border transition-all duration-300 ${
                 selectedDepartment === department
                   ? "bg-blue-500 text-white border-blue-600 shadow-md"
                   : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
@@ -108,14 +108,15 @@ const Disease = () => {
         )}
 
         {/* Disease Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-ui">
           {getDisplayedDiseases().map((disease) => (
-            <div key={disease.id} className="bg-white rounded-lg shadow-lg overflow-hidden transform transition-transform hover:scale-105 border border-blue-100 hover:border-green-200">
+            <div key={disease.id} className="bg-white rounded-xl shadow-sm hover:shadow-md overflow-hidden transition-shadow border border-blue-100 hover:border-green-200">
               {/* Disease Image */}
-              <div className="h-48 bg-gradient-to-r from-blue-100 to-green-100">
-                {disease.image ? (
+              <div className="h-32 sm:h-36 bg-gradient-to-r from-blue-100 to-green-100">
+                {diseaseImage(disease) ? (
                   <img
-                    src={disease.image}
+                    src={diseaseImage(disease)}
+                    loading="lazy"
                     alt={disease.name}
                     className="w-full h-full object-cover"
                     onError={(e) => {
@@ -130,22 +131,17 @@ const Disease = () => {
               </div>
 
               {/* Disease Content */}
-              <div className="p-6">
-                <h3 className="text-xl font-bold mb-2 text-blue-700">{disease.name}</h3>
-                <p className="text-gray-600 mb-4">{disease.description}</p>
+              <div className="p-4">
+                <h3 className="text-base font-bold mb-1 text-blue-700">{disease.name}</h3>
+                <p className="text-sm text-gray-600 mb-3">{disease.description}</p>
 
                 {/* Symptoms */}
-                <div className="bg-gradient-to-r from-blue-50 to-green-50 p-4 rounded-lg">
-                  <h4 className="font-semibold mb-2 text-green-700">Common Symptoms:</h4>
-                  <ul className="list-disc list-inside text-gray-700 space-y-1">
-                    {(disease.symptoms || []).map((symptom, idx) => (
-                      <li key={idx} className="flex items-center space-x-2">
-                        <span className="w-2 h-2 rounded-full bg-blue-400"></span>
-                        <span>{symptom}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <h4 className="text-xs font-semibold mb-1.5 text-green-700">Common Symptoms</h4>
+                <ul className="flex flex-wrap gap-1.5">
+                  {(disease.symptoms || []).map((symptom) => (
+                    <li key={symptom} className="px-2 py-0.5 rounded-full text-xs text-gray-700 bg-blue-50">{symptom}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           ))}

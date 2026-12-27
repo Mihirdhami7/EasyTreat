@@ -15,13 +15,13 @@ const apptTime = (a) => a.acceptedTime || a.requestedTime || "";
 // ── stat card ─────────────────────────────────────────────────────────────────
 function StatCard({ icon, label, value, sub }) {
   return (
-    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-2xl shrink-0">
+    <div className="bg-white rounded-2xl p-3 sm:p-5 border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-4">
+      <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-lg sm:text-2xl shrink-0">
         {icon}
       </div>
       <div>
         <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-        <p className="text-2xl font-bold text-gray-800 leading-tight">{value}</p>
+        <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
         {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
       </div>
     </div>
@@ -66,12 +66,12 @@ function Dashboard({ name, hospital, hospitalName, appointments, prescriptions, 
   const next = stats.upcoming[0];
 
   return (
-    <div className="space-y-6">
+    <div className="page-stack">
 
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-6 text-white flex items-center justify-between shadow-sm">
+      <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-4 sm:p-6 text-white flex items-center justify-between shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold mb-1">
+          <h1 className="banner-title mb-1">
             Welcome back{name ? `, ${name}` : ""}! 👋
           </h1>
           <p className="text-sm text-white/85">
@@ -90,7 +90,7 @@ function Dashboard({ name, hospital, hospitalName, appointments, prescriptions, 
       )}
 
       {/* Your hospital */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-xl shrink-0">🏥</div>
           <div>
@@ -103,7 +103,7 @@ function Dashboard({ name, hospital, hospitalName, appointments, prescriptions, 
         {hospital?.contactNo && (
           <a
             href={`tel:${hospital.contactNo}`}
-            className="bg-gradient-to-r from-blue-500 to-green-500 text-white text-xs font-semibold px-5 py-2.5 rounded-xl hover:opacity-90 transition-opacity whitespace-nowrap shadow-sm self-start md:self-center"
+            className="bg-gradient-to-r from-blue-500 to-green-500 text-white font-semibold btn-size hover:opacity-90 transition-opacity whitespace-nowrap shadow-sm self-start md:self-center"
           >
             📞 {hospital.contactNo}
           </a>
@@ -111,7 +111,7 @@ function Dashboard({ name, hospital, hospitalName, appointments, prescriptions, 
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-ui">
         <StatCard
           icon="📋"
           label="Upcoming Appointments"
@@ -139,13 +139,13 @@ function Dashboard({ name, hospital, hospitalName, appointments, prescriptions, 
       </div>
 
       {/* Next appointment */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center justify-between gap-4">
+      <div className="card flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-xl shrink-0">
             📅
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-800">Next Appointment</p>
+            <p className="section-title">Next Appointment</p>
             {next ? (
               <p className="text-xs text-gray-500 mt-0.5">
                 {apptDate(next)} {apptTime(next)} · {doctorName(next.doctor?.name)} · {next.department} ({next.hospitalName}) ·{" "}
@@ -158,17 +158,17 @@ function Dashboard({ name, hospital, hospitalName, appointments, prescriptions, 
         </div>
         <button
           onClick={() => navigate("/patient/appointments")}
-          className="bg-gradient-to-r from-blue-500 to-green-500 text-white text-xs font-semibold px-5 py-2.5 rounded-xl hover:opacity-90 transition-opacity whitespace-nowrap shadow-sm"
+          className="bg-gradient-to-r from-blue-500 to-green-500 text-white font-semibold btn-size hover:opacity-90 transition-opacity whitespace-nowrap shadow-sm"
         >
           Book Now →
         </button>
       </div>
 
       {/* Payments + prescriptions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
+        <div className="card">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-gray-800">Payments</h2>
+            <h2 className="section-title">Payments</h2>
             <span className="text-xs text-gray-500">
               Total paid: <span className="font-semibold text-green-700">₹{stats.totalPaid.toLocaleString("en-IN")}</span>
             </span>
@@ -191,8 +191,8 @@ function Dashboard({ name, hospital, hospitalName, appointments, prescriptions, 
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-          <h2 className="text-sm font-semibold text-gray-800 mb-3">My Prescriptions</h2>
+        <div className="card">
+          <h2 className="section-title mb-3">My Prescriptions</h2>
           {prescriptions.length === 0 ? (
             <p className="text-xs text-gray-400">{loading ? "Loading…" : "No prescriptions yet."}</p>
           ) : (
@@ -273,9 +273,9 @@ function PatientSection() {
   }, [token]);
 
   return (
-    <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="page-body">
         <Dashboard
           name={user?.name}
           hospital={hospital}

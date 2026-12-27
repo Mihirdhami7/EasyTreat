@@ -64,19 +64,19 @@ const MedicalProducts = () => {
   });
 
   return (
-    <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="page-body">
 
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold text-blue-700 flex items-center">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6 sm:mb-8">
+          <h2 className="page-title flex items-center">
             <FiPackage className="mr-2 text-green-600" />
             Medical Products
           </h2>
           <button
             onClick={fetchProducts}
-            className="px-4 py-2 bg-teal-100 text-teal-700 rounded-lg hover:bg-teal-200 flex items-center transition-colors"
+            className="btn-size bg-teal-100 text-teal-700 hover:bg-teal-200 flex items-center transition-colors"
             disabled={loading}
           >
             <FiRefreshCw size={18} className={`mr-2 ${loading ? 'animate-spin' : ''}`} />
@@ -127,16 +127,16 @@ const MedicalProducts = () => {
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-ui">
             {filteredProducts.length > 0 ? (
               filteredProducts.map((product) => (
-                <div key={product.id} className="bg-white rounded-lg shadow-lg overflow-hidden transform transition-all hover:scale-105 border border-blue-100 hover:border-green-200">
+                <div key={product.id} className="bg-white rounded-xl shadow-sm hover:shadow-md overflow-hidden transition-shadow border border-blue-100 hover:border-green-200">
                   <div className="h-24 bg-gradient-to-r from-blue-100 to-green-100 flex items-center justify-center">
                     <FiPackage className="text-blue-400" size={40} />
                   </div>
                   <div className="p-6">
                     <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-xl font-bold text-blue-700">{product.name}</h3>
+                      <h3 className="section-title">{product.name}</h3>
                       <span className="text-green-600 font-semibold">₹{product.price}</span>
                     </div>
                     {product.description && (

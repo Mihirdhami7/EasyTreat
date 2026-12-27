@@ -13,10 +13,10 @@ const PATHS = [
 /** The reader picks who they are and goes on from there. */
 export default function NextStep() {
   return (
-    <section className="aurora py-16">
+    <section className="aurora py-10 sm:py-16">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal><h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-ink dark:text-white">Which one is you?</h2></Reveal>
-        <div className="mt-10 grid md:grid-cols-3 gap-5">
+        <div className="mt-6 sm:mt-10 grid md:grid-cols-3 gap-5">
           {PATHS.map(({ icon: Icon, need, text, action, to }, i) => {
             return (
               <Reveal key={need} delay={i * 0.1} className="h-full">

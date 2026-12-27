@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import PropTypes from "prop-types";
-import { FiRefreshCw, FiSave, FiCheckCircle } from "react-icons/fi";
+import { FiRefreshCw, FiSave, FiCheckCircle, FiSend } from "react-icons/fi";
 import Sidebar from "../../components/Sidebar";
 import { useAuth } from "../../context/AuthContext";
-import { getSaSettings, saveSaSettings, testRazorpayKeys } from "../../services/superAdminService";
+import { disconnectGmail, finishGmailConnect, getSaSettings, saveSaSettings, sendTestEmail, startGmailConnect, testRazorpayKeys } from "../../services/superAdminService";
 import { PAGE_FRAME, inputClass, labelClass } from "../Supplier/supplierUtils";
 
 function Toggle({ checked, onChange, label }) {
@@ -110,8 +111,11 @@ const Badge = ({ tone, children }) => {
 
 Badge.propTypes = { tone: PropTypes.string, children: PropTypes.node };
 
-const primaryBtn = "flex items-center gap-2 px-4 py-2.5 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-50 text-sm font-medium";
-const secondaryBtn = "flex items-center gap-2 px-4 py-2.5 rounded-lg border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 disabled:opacity-50 text-sm font-medium";
+// Google sends the super admin back to this page after the sign-in
+const GMAIL_RETURN = `${window.location.origin}/superadmin/settings`;
+
+const primaryBtn = "flex items-center gap-2 btn-size text-white bg-green-600 hover:bg-green-700 disabled:opacity-50 font-medium";
+const secondaryBtn = "flex items-center gap-2 btn-size border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 disabled:opacity-50 font-medium";
 
 /** Super admin settings: booking fee, Razorpay keys, system mailbox, notifications (stored on the server). */
 export default function Settings() {
@@ -129,6 +133,10 @@ export default function Settings() {
   const [mailName, setMailName] = useState("");
   const [mailPassword, setMailPassword] = useState("");
   const [brevoKey, setBrevoKey] = useState("");
+  const [googleId, setGoogleId] = useState("");
+  const [googleSecret, setGoogleSecret] = useState("");
+  const [params, setParams] = useSearchParams();
+  const returned = useRef(false);
   const [notifications, setNotifications] = useState({});
   const [emails, setEmails] = useState({});
   const [msgs, setMsgs] = useState({});
@@ -143,6 +151,8 @@ export default function Settings() {
     setMailName(s.emailFromName || "");
     setMailPassword("");
     setBrevoKey("");
+    setGoogleId(s.googleClientId || "");
+    setGoogleSecret("");
     setNotifications(Object.fromEntries(s.notifications.map((n) => [n.key, n.enabled])));
     setEmails(Object.fromEntries(s.emails.map((n) => [n.key, n.enabled])));
   };
@@ -176,6 +186,63 @@ export default function Settings() {
     }
   };
 
+  // back from Google: ?code&state, or ?error when it was cancelled. The code works only once.
+  useEffect(() => {
+    const code = params.get("code"), state = params.get("state");
+    if (!token || !state || returned.current) return;
+    returned.current = true;
+    setParams({}, { replace: true });
+    setTab("email");
+    if (!code) {
+      setMsg("mail", { ok: false, text: "Gmail was not connected: the Google sign-in was cancelled." });
+      return;
+    }
+    setBusy("gmail");
+    finishGmailConnect(token, { code, state }).then((result) => {
+      setBusy("");
+      if (result.success) apply(result.data.settings);
+      setMsg("mail", { ok: result.success, text: result.success ? result.data.message : result.message });
+    });
+  }, [token, params, setParams]);
+
+  const connectGmail = async () => {
+    setBusy("gmail");
+    setMsg("mail", null);
+    const result = await startGmailConnect(token, GMAIL_RETURN);
+    if (result.success) {
+      window.location.assign(result.data.url);
+      return;
+    }
+    setBusy("");
+    setMsg("mail", { ok: false, text: result.message });
+  };
+
+  const removeGmail = async () => {
+    setBusy("gmail");
+    const result = await disconnectGmail(token);
+    setBusy("");
+    if (result.success) apply(result.data.settings);
+    setMsg("mail", { ok: result.success, text: result.success ? result.data.message : result.message });
+  };
+
+  // only what changed is sent, so Google can be set up before there is a sender address
+  const saveMail = () => save("mail", {
+    ...(mailAddress !== s.emailAddress ? { emailAddress: mailAddress } : {}),
+    ...(mailName !== s.emailFromName ? { emailFromName: mailName } : {}),
+    ...(googleId !== (s.googleClientId || "") ? { googleClientId: googleId } : {}),
+    ...(googleSecret ? { googleClientSecret: googleSecret } : {}),
+    ...(mailPassword ? { emailAppPassword: mailPassword } : {}),
+    ...(brevoKey ? { brevoApiKey: brevoKey } : {}),
+  });
+
+  const testMail = async () => {
+    setBusy("test-mail");
+    setMsg("mail", null);
+    const result = await sendTestEmail(token);
+    setBusy("");
+    setMsg("mail", { ok: result.success, text: result.success ? result.data.message : result.message });
+  };
+
   const testKeys = async () => {
     setBusy("test");
     setMsg("razorpay", null);
@@ -185,7 +252,7 @@ export default function Settings() {
   };
 
   const s = settings;
-  const mailChanged = s && (mailAddress !== s.emailAddress || mailName !== s.emailFromName || !!mailPassword || !!brevoKey);
+  const mailChanged = s && (mailAddress !== s.emailAddress || mailName !== s.emailFromName || !!mailPassword || !!brevoKey || googleId !== (s.googleClientId || "") || !!googleSecret);
   const keysChanged = s && (keyId !== s.razorpayKeyId || !!secret);
   const notifOn = s ? Object.values(notifications).filter(Boolean).length : 0;
   const notifChanged = s && s.notifications.some((n) => n.enabled !== notifications[n.key]);
@@ -217,18 +284,18 @@ export default function Settings() {
   return (
     <div className={PAGE_FRAME}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Settings</h1>
+              <h1 className="page-title">Settings</h1>
               <p className="text-sm text-gray-500">
                 Platform settings for every hospital — changes apply right away
                 {s?.updatedAt && <> · last saved {new Date(s.updatedAt).toLocaleString()} by {s.updatedBy}</>}
               </p>
             </div>
-            <button onClick={load} disabled={loading} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm">
+            <button onClick={load} disabled={loading} className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-blue-700 hover:bg-blue-50 shadow-sm">
               <FiRefreshCw className={loading ? "animate-spin" : ""} /> Refresh
             </button>
           </div>
@@ -239,7 +306,7 @@ export default function Settings() {
           {s && (
             <>
               {/* Sections (the cards are the tabs) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4" role="tablist">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-ui" role="tablist">
                 {sections.map((c) => {
                   const active = tab === c.key;
                   return (
@@ -248,7 +315,7 @@ export default function Settings() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setTab(c.key)}
-                      className={`relative text-left rounded-2xl p-4 border shadow-sm flex items-center gap-3 transition ${active
+                      className={`relative text-left rounded-2xl p-4 border shadow-sm flex items-center gap-3 transition  ${active
                         ? "bg-gradient-to-r from-blue-500 to-green-500 text-white border-transparent shadow-md"
                         : "bg-white border-gray-100 hover:shadow-md hover:border-blue-200"}`}
                     >
@@ -266,7 +333,7 @@ export default function Settings() {
 
               {/* ---------------- Payments ---------------- */}
               {tab === "payments" && (
-                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-stretch">
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui items-stretch">
                   <Section
                     icon="💰"
                     title="Appointment booking fee"
@@ -305,7 +372,7 @@ export default function Settings() {
                       </button>
                     </>}
                   >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
                       <div>
                         <label className={labelClass} htmlFor="keyid">Key ID</label>
                         <input id="keyid" className={`${inputClass} font-mono`} value={keyId} placeholder="rzp_test_..." onChange={(e) => setKeyId(e.target.value.trim())} />
@@ -322,7 +389,7 @@ export default function Settings() {
 
               {/* ---------------- Email ---------------- */}
               {tab === "email" && (
-                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-stretch">
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui items-stretch">
                   <Section
                     className="xl:col-span-2"
                     icon="📮"
@@ -330,38 +397,70 @@ export default function Settings() {
                     subtitle="Sign-up codes, password reset, invitations and prescriptions are sent from this address"
                     badge={<Badge tone={s.mailbox.configured ? "green" : "red"}>{s.mailbox.configured ? "Configured" : "Not set"}</Badge>}
                     msg={msgs.mail}
-                    actions={
-                      <button
-                        onClick={() => save("mail", { emailAddress: mailAddress, emailFromName: mailName, ...(mailPassword ? { emailAppPassword: mailPassword } : {}), ...(brevoKey ? { brevoApiKey: brevoKey } : {}) })}
-                        disabled={busy === "mail" || !mailChanged} className={primaryBtn}>
+                    actions={<>
+                      <button onClick={testMail} disabled={busy === "test-mail" || !s.mailbox.configured || mailChanged} className={secondaryBtn}>
+                        <FiSend /> {busy === "test-mail" ? "Sending..." : "Send test email"}
+                      </button>
+                      <button onClick={saveMail} disabled={busy === "mail" || !mailChanged} className={primaryBtn}>
                         <FiSave /> {busy === "mail" ? "Saving..." : "Save email account"}
                       </button>
-                    }
+                    </>}
                   >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
                       <div>
                         <label className={labelClass} htmlFor="mail-address">Sender address</label>
-                        <input id="mail-address" type="email" className={inputClass} value={mailAddress} onChange={(e) => setMailAddress(e.target.value.trim())} />
+                        <input id="mail-address" type="email" className={`${inputClass} disabled:bg-gray-50 disabled:text-gray-500`} value={mailAddress} disabled={s.gmailConnected} onChange={(e) => setMailAddress(e.target.value.trim())} />
                       </div>
                       <div>
                         <label className={labelClass} htmlFor="mail-name">Sender name</label>
                         <input id="mail-name" className={inputClass} value={mailName} onChange={(e) => setMailName(e.target.value)} />
                       </div>
-                      <div className="md:col-span-2">
+                      <div className="md:col-span-2 rounded-xl border border-gray-200 p-4 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="font-semibold text-gray-800">Gmail (Google sign-in)</p>
+                            <p className="text-xs text-gray-500">
+                              {s.gmailConnected ? <>All emails are sent by <b>{s.emailAddress}</b>. EasyTreat can only send, not read your mail.</> : "Free, works on Render, and needs no App Password."}
+                            </p>
+                          </div>
+                          {s.gmailConnected
+                            ? <button type="button" onClick={removeGmail} disabled={busy === "gmail"} className={secondaryBtn}>Disconnect</button>
+                            : <button type="button" onClick={connectGmail} disabled={busy === "gmail" || mailChanged || !s.googleClientId || !s.googleSecretSet} className={primaryBtn}>{busy === "gmail" ? "Connecting..." : "Connect Gmail"}</button>}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
+                          <div>
+                            <label className={labelClass} htmlFor="google-id">Google Client ID</label>
+                            <input id="google-id" className={`${inputClass} font-mono`} value={googleId} placeholder="....apps.googleusercontent.com" onChange={(e) => setGoogleId(e.target.value.trim())} />
+                          </div>
+                          <SecretField key={`google-${s.updatedAt}`} id="google-secret" label="Google Client Secret" isSet={s.googleSecretSet}
+                            masked={s.googleSecretMasked} value={googleSecret} onChange={(v) => setGoogleSecret(v.trim())} placeholder="GOCSPX-..." />
+                        </div>
+                        <p className="text-xs text-gray-500 break-words">
+                          Google Cloud Console → Clients → Web application. Authorised redirect URI: <code className="font-mono text-gray-700">{GMAIL_RETURN}</code>. Save both values, then connect.
+                        </p>
+                      </div>
+                    </div>
+                    {!s.gmailConnected && (
+                      <details className="rounded-xl border border-gray-200 p-4">
+                        <summary className="cursor-pointer text-sm font-semibold text-gray-800">Other ways to send (Brevo or App Password)</summary>
+                        <div className="mt-4 space-y-4">
+                      <div>
                         <SecretField key={`brevo-${s.updatedAt}`} id="brevo-key" label="Brevo API key" isSet={s.brevoKeySet}
                           masked={s.brevoKeyMasked} value={brevoKey} onChange={(v) => setBrevoKey(v.trim())} placeholder="xkeysib-..." />
                         <p className="text-xs text-gray-500 mt-1">
-                          Brevo → SMTP &amp; API → API Keys. The sender address must be verified in Brevo → Senders. When a key is saved, all emails go through Brevo.
+                          Brevo → SMTP &amp; API → API Keys. The sender address must be verified in Brevo → Senders. Used when Gmail is not connected.
                         </p>
                       </div>
-                      <div className="md:col-span-2">
-                        <SecretField key={`mailpw-${s.updatedAt}`} id="mail-password" label="Gmail App Password (only without Brevo)" isSet={s.emailPasswordSet}
+                      <div>
+                        <SecretField key={`mailpw-${s.updatedAt}`} id="mail-password" label="Gmail App Password" isSet={s.emailPasswordSet}
                           masked={s.emailPasswordMasked} value={mailPassword} onChange={setMailPassword} placeholder="16-letter App Password" />
                         <p className="text-xs text-gray-500 mt-1">
                           Google Account → Security → 2-Step Verification → App passwords. Not the normal Gmail password. Does not work on free Render, which blocks Gmail SMTP.
                         </p>
                       </div>
-                    </div>
+                        </div>
+                      </details>
+                    )}
                     <div className="rounded-xl bg-gray-50 p-3 text-sm text-gray-600">
                       Emails arrive from <b>{mailName || "Sender"}</b> &lt;{mailAddress || "address"}&gt;
                     </div>

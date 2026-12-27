@@ -52,14 +52,14 @@ function SuperAdminSection() {
   return (
     <div className={PAGE_FRAME}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Welcome + filters */}
-          <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-6 text-white shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-4 sm:p-6 text-white shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4">
             <div className="flex items-start gap-4 min-w-0">
               <div className="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center text-3xl shrink-0">🌐</div>
               <div className="min-w-0">
-                <h1 className="text-2xl font-bold">Welcome back, {displayName}!</h1>
+                <h1 className="banner-title">Welcome back, {displayName}!</h1>
                 <p className="text-sm text-white/90 mt-1">
                   {data ? `${hospital || "All hospitals"} · ${fmtDate(data.range.start)} – ${fmtDate(data.range.end)}` : "Loading…"}
                 </p>
@@ -90,7 +90,7 @@ function SuperAdminSection() {
           )}
 
           {/* KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-ui">
             <KpiCard icon="🏥" label="Hospitals" value={v(cards.hospitals)} sub={`${v(cards.departments)} departments`} onClick={() => navigate("/superadmin/hospitals")} />
             <KpiCard icon="🧑‍⚕️" label="Doctors" value={v(cards.doctors)} sub={`${v(cards.pendingDoctors)} waiting for approval`} />
             <KpiCard icon="🧑‍🤝‍🧑" label="Patients" value={v(cards.patients)} sub="Registered" />
@@ -102,7 +102,7 @@ function SuperAdminSection() {
           </div>
 
           {/* Appointments over time + status */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card className="xl:col-span-2" title="Appointments over time" subtitle={`By status · ${data?.periodLabel || ""}`}>
               {!hasAppointments ? (
                 <Empty text={loading ? "Loading…" : "No appointments in this period."} />
@@ -148,7 +148,7 @@ function SuperAdminSection() {
           </div>
 
           {/* Appointments by hospital + departments */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card className="xl:col-span-2" title="Appointments by hospital" subtitle="Stacked by status — click a bar to filter">
               {!hospitalRows.some((h) => h.appointments > 0) ? (
                 <Empty text={loading ? "Loading…" : "No appointments in this period."} />
@@ -186,7 +186,7 @@ function SuperAdminSection() {
           </div>
 
           {/* Revenue */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card className="xl:col-span-2" title="Revenue over time" subtitle="Booking fees + pharmacy bills">
               {!hasRevenue ? (
                 <Empty text={loading ? "Loading…" : "No revenue in this period."} />
@@ -232,27 +232,27 @@ function SuperAdminSection() {
               <Empty text={loading ? "Loading…" : "No hospitals yet."} />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="data-table">
                   <thead>
-                    <tr className="text-left text-gray-500 border-b border-gray-200">
+                    <tr>
                       {["Hospital", "Departments", "Doctors", "Pending doctors", "Patients", "Appointments", "Pending", "Completed", "Revenue"].map((h) => (
-                        <th key={h} className="py-2 pr-3 font-medium whitespace-nowrap">{h}</th>
+                        <th key={h}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {hospitalRows.map((h) => (
-                      <tr key={h.hospital} className="border-b border-gray-100 last:border-0 hover:bg-gray-50 cursor-pointer"
+                      <tr key={h.hospital} className="hover:bg-gray-50 cursor-pointer"
                         onClick={() => setHospital(h.hospital === hospital ? "" : h.hospital)}>
-                        <td className="py-2.5 pr-3 font-medium text-gray-800">{h.hospital}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">{h.departments}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">{h.doctors}</td>
-                        <td className={`py-2.5 pr-3 ${h.pendingDoctors ? "text-yellow-700 font-semibold" : "text-gray-700"}`}>{h.pendingDoctors}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">{h.patients}</td>
-                        <td className="py-2.5 pr-3 text-gray-800 font-semibold">{h.appointments}</td>
-                        <td className={`py-2.5 pr-3 ${h.pending ? "text-yellow-700 font-semibold" : "text-gray-700"}`}>{h.pending}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">{h.completed}</td>
-                        <td className="py-2.5 pr-3 text-gray-800">{money(h.revenue)}</td>
+                        <td className="font-medium text-gray-800">{h.hospital}</td>
+                        <td className="text-gray-700">{h.departments}</td>
+                        <td className="text-gray-700">{h.doctors}</td>
+                        <td className={`${h.pendingDoctors ? "text-yellow-700 font-semibold" : "text-gray-700"}`}>{h.pendingDoctors}</td>
+                        <td className="text-gray-700">{h.patients}</td>
+                        <td className="text-gray-800 font-semibold">{h.appointments}</td>
+                        <td className={`${h.pending ? "text-yellow-700 font-semibold" : "text-gray-700"}`}>{h.pending}</td>
+                        <td className="text-gray-700">{h.completed}</td>
+                        <td className="text-gray-800">{money(h.revenue)}</td>
                       </tr>
                     ))}
                   </tbody>

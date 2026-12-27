@@ -12,8 +12,8 @@ const COLUMNS = [
 export default function Footer() {
   return (
     <footer className="bg-[#0d1117] text-slate-300">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-12 pb-6">
-        <div className="grid grid-cols-2 md:grid-cols-[1.8fr_1fr_1fr_1fr] gap-10">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 sm:pt-12 pb-6">
+        <div className="grid grid-cols-2 md:grid-cols-[1.8fr_1fr_1fr_1fr] gap-8 sm:gap-10">
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="inline-block rounded-xl bg-white dark:bg-white px-3 py-2"><Logo onLight /></Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed">Healthcare made simple for hospitals and patients.</p>

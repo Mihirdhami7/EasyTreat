@@ -149,3 +149,66 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* iPhones zoom the whole page when a focused field has text smaller than 16px */
+@media (max-width: 1023px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}
+
+/* Phones: wide tables keep readable columns and scroll sideways inside their card */
+@media (max-width: 767px) {
+  .overflow-x-auto > table { min-width: 48rem; }
+}
+
+/* sideways scrolling button rows (departments, periods, tabs) without the scrollbar line */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ───────────────────────── Sizes of the whole site ─────────────────────────
+   The ONE place for sizes. Every dashboard page uses the classes below (page-body, page-title,
+   section-title, card, data-table, ...), so all pages look the same.
+   --base scales everything, because text, spacing and icons use rem.          */
+:root {                                   /* 1. big desktop (1536px and up) */
+  --base: 16px;
+  --page-pad: 1.5rem;
+  --gap: 1.25rem;
+  --card-pad: 1.25rem;
+  --title: 1.5rem;
+  --section: 1.0625rem;
+  --text: 0.875rem;
+  --cell-y: 0.625rem;
+  --cell-x: 0.75rem;
+  --btn-y: 0.4375rem;
+  --btn-x: 0.875rem;
+}
+@media (max-width: 1535px) { :root { --base: 14px; } }                                               /* 2. laptop */
+@media (max-width: 1279px) { :root { --base: 13.5px; --page-pad: 1.25rem; --gap: 1rem; } }            /* 3. small laptop */
+@media (max-width: 1023px) { :root { --base: 13.5px; --card-pad: 1.125rem; --title: 1.4rem; } }       /* 4. tablet */
+@media (max-width: 639px) { :root { --base: 14px; --page-pad: 1rem; --gap: 0.875rem; --card-pad: 1rem; --title: 1.3rem; --cell-y: 0.5rem; } } /* 5. phone */
+
+html { font-size: var(--base); }
+.text-xs { font-size: max(0.75rem, 11px); } /* the smallest text stays readable */
+
+@layer base {
+  :where(.page-body), :where(.page-body) :where(button, input, select, textarea) { font-size: var(--text); }
+}
+@layer components {
+  .page-body { flex: 1 1 0%; min-width: 0; padding: var(--page-pad); overflow-y: auto; }
+  .page-stack > * + * { margin-top: var(--gap); }
+  .gap-ui { gap: var(--gap); }
+  .page-title { font-size: var(--title); line-height: 1.3; font-weight: 700; color: #1f2937; }
+  .banner-title { font-size: var(--title); line-height: 1.3; font-weight: 700; }
+  .section-title { font-size: var(--section); line-height: 1.4; font-weight: 600; color: #1f2937; }
+  .card { background-color: #fff; border: 1px solid #f3f4f6; border-radius: 1rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); padding: var(--card-pad); }
+  .btn-size { padding: var(--btn-y) var(--btn-x); font-size: var(--text); line-height: 1.4; border-radius: 0.5rem; }
+  .data-table { width: 100%; font-size: var(--text); }
+  :where(.data-table) th, :where(.data-table) td { padding: var(--cell-y) var(--cell-x) var(--cell-y) 0; text-align: left; }
+  :where(.data-table) th { font-weight: 500; color: #6b7280; white-space: nowrap; }
+  :where(.data-table) thead tr { border-bottom: 1px solid #e5e7eb; }
+  :where(.data-table) tbody tr { border-bottom: 1px solid #f3f4f6; }
+  :where(.data-table) tbody tr:last-child { border-bottom: 0; }
+}
+.dark .page-title, .dark .section-title { color: #f1f5f9; }
+.dark .card { background-color: #1e293b; border-color: #334155; }
+.dark .data-table th { color: #94a3b8; }
+.dark .data-table tr { border-color: #334155; }

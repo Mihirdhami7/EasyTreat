@@ -60,6 +60,8 @@ export const AuthProvider = ({ children }) => {
     const [isLoading, setIsLoading] = useState(true);
     // Why the user was logged out (shown on the login page), e.g. "Your session expired."
     const [authNotice, setAuthNotice] = useState(null);
+    // True while the user logs out on purpose: protected pages then go to the home page, not to the login page.
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
     const tokenRef = useRef(null);
     tokenRef.current = token;
 
@@ -107,9 +109,14 @@ export const AuthProvider = ({ children }) => {
 
     const logout = useCallback(async () => {
         const t = tokenRef.current;
+        setIsLoggingOut(true);
         reset();
-        await logoutUser(t); // server deletes the session and the cookie
-        tellOtherTabs({ type: "logout" });
+        try {
+            await logoutUser(t); // server deletes the session and the cookie
+            tellOtherTabs({ type: "logout" });
+        } finally {
+            setIsLoggingOut(false);
+        }
     }, [reset]);
 
     /** Update the in-memory user after a profile edit. */
@@ -180,8 +187,8 @@ export const AuthProvider = ({ children }) => {
     }, [user, refreshSession]);
 
     const value = useMemo(
-        () => ({ token, user, isAuthenticated, isLoading, login, logout, verify, updateUser, authNotice, clearAuthNotice }),
-        [token, user, isAuthenticated, isLoading, login, logout, verify, updateUser, authNotice, clearAuthNotice]
+        () => ({ token, user, isAuthenticated, isLoading, isLoggingOut, login, logout, verify, updateUser, authNotice, clearAuthNotice }),
+        [token, user, isAuthenticated, isLoading, isLoggingOut, login, logout, verify, updateUser, authNotice, clearAuthNotice]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -44,11 +44,11 @@ const RANGES = [
 
 function StatCard({ icon, label, value, sub }) {
     return (
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-2xl shrink-0">{icon}</div>
+        <div className="bg-white rounded-2xl p-3 sm:p-5 border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-4">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-lg sm:text-2xl shrink-0">{icon}</div>
             <div className="min-w-0">
                 <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-                <p className="text-2xl font-bold text-gray-800 leading-tight">{value}</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
                 {sub && <p className="text-xs text-gray-400 mt-0.5 truncate">{sub}</p>}
             </div>
         </div>
@@ -337,14 +337,14 @@ const Givemedicine = () => {
     const cashCount = invoices.filter((i) => i.paymentMethod === "cash").length;
 
     return (
-        <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+        <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
             <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-            <div className="flex-1 p-6 overflow-y-auto">
-                <div className="space-y-6">
+            <div className="page-body">
+                <div className="page-stack">
                     {/* Header */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-800 flex items-center">
+                            <h1 className="page-title flex items-center">
                                 <FiClipboard className="mr-2 text-green-600" /> Pharmacy · Give Medicine
                             </h1>
                             <p className="text-sm text-gray-500">Dispense prescribed medicines and take payment — {hospitalName}</p>
@@ -352,7 +352,7 @@ const Givemedicine = () => {
                         <button
                             onClick={handleRefreshClick}
                             disabled={loading || billsLoading}
-                            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm"
+                            className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-blue-700 hover:bg-blue-50 shadow-sm"
                             title="Refresh data"
                         >
                             <FiRefreshCw className={loading || billsLoading ? "animate-spin" : ""} /> Refresh
@@ -372,7 +372,7 @@ const Givemedicine = () => {
                     )}
 
                     {/* Summary */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-ui">
                         <StatCard icon="💊" label="To Dispense" value={loading ? "…" : prescriptions.length} sub="Prescriptions waiting" />
                         <StatCard icon="🧾" label="Bills Today" value={todayInvoices.length} sub={`${rupees(todayTotal)} collected`} />
                         <StatCard icon="📈" label={`Revenue (${RANGES.find((r) => r.key === billRange)?.label})`} value={rupees(rangeTotal)} sub={`${invoices.length} bills`} />
@@ -380,10 +380,10 @@ const Givemedicine = () => {
                     </div>
 
                     {/* Prescriptions waiting */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <div className="card">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div>
-                                <h2 className="text-lg font-semibold text-gray-800">Prescriptions to dispense</h2>
+                                <h2 className="section-title">Prescriptions to dispense</h2>
                                 <p className="text-xs text-gray-500">Click a prescription to prepare the medicines and bill</p>
                             </div>
                             <div className="relative w-full sm:w-72">
@@ -404,7 +404,7 @@ const Givemedicine = () => {
                                 {prescriptions.length === 0 ? "No prescriptions waiting — all dispensed." : "No prescription matches your search."}
                             </p>
                         ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-ui">
                                 {filteredPrescriptions.map((prescription) => {
                                     const meds = prescription.medicines || [];
                                     const outside = meds.filter(isOutside).length;
@@ -439,10 +439,10 @@ const Givemedicine = () => {
                     </div>
 
                     {/* Billing history (server) */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <div className="card">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div>
-                                <h2 className="text-lg font-semibold text-gray-800">Billing History</h2>
+                                <h2 className="section-title">Billing History</h2>
                                 <p className="text-xs text-gray-500">Medicine bills saved for this hospital (cash and online)</p>
                             </div>
                             <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
@@ -450,7 +450,7 @@ const Givemedicine = () => {
                                     <button
                                         key={r.key}
                                         onClick={() => setBillRange(r.key)}
-                                        className={`px-3 py-1.5 ${billRange === r.key ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}
+                                        className={`px-3 py-1.5  ${billRange === r.key ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}
                                     >
                                         {r.label}
                                     </button>
@@ -464,15 +464,15 @@ const Givemedicine = () => {
                             <p className="text-gray-500 text-center py-6">No bills in this period.</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="data-table">
                                     <thead>
-                                        <tr className="text-left text-gray-500 border-b border-gray-200">
-                                            <th className="py-2 pr-3 font-medium">Date</th>
-                                            <th className="py-2 pr-3 font-medium">Invoice</th>
-                                            <th className="py-2 pr-3 font-medium">Patient</th>
-                                            <th className="py-2 pr-3 font-medium">Items</th>
-                                            <th className="py-2 pr-3 font-medium">Payment</th>
-                                            <th className="py-2 pr-3 font-medium text-right">Amount</th>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Invoice</th>
+                                            <th>Patient</th>
+                                            <th>Items</th>
+                                            <th>Payment</th>
+                                            <th className="text-right">Amount</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -482,23 +482,23 @@ const Givemedicine = () => {
                                                 onClick={() => setOpenInvoice(inv)}
                                                 className="border-b border-gray-100 last:border-0 hover:bg-gray-50 cursor-pointer"
                                             >
-                                                <td className="py-2 pr-3 text-gray-600 whitespace-nowrap">{formatDateTime(inv.createdAt)}</td>
-                                                <td className="py-2 pr-3 text-gray-500 font-mono text-xs">{String(inv.invoiceId).slice(-8).toUpperCase()}</td>
-                                                <td className="py-2 pr-3 text-gray-800">{inv.patient?.name || "-"}</td>
-                                                <td className="py-2 pr-3 text-gray-600">{inv.medicines.length}</td>
-                                                <td className="py-2 pr-3">
+                                                <td className="text-gray-600 whitespace-nowrap">{formatDateTime(inv.createdAt)}</td>
+                                                <td className="text-gray-500 font-mono text-xs">{String(inv.invoiceId).slice(-8).toUpperCase()}</td>
+                                                <td className="text-gray-800">{inv.patient?.name || "-"}</td>
+                                                <td className="text-gray-600">{inv.medicines.length}</td>
+                                                <td>
                                                     <span className={`px-2 py-0.5 rounded-full text-xs ${inv.paymentMethod === "cash" ? "bg-gray-100 text-gray-700" : "bg-green-100 text-green-700"}`}>
                                                         {inv.paymentMethod === "cash" ? "Cash" : "Online"}
                                                     </span>
                                                 </td>
-                                                <td className="py-2 pr-3 text-right font-semibold text-gray-800">{rupees(inv.totalAmount)}</td>
+                                                <td className="text-right font-semibold text-gray-800">{rupees(inv.totalAmount)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
                                     <tfoot>
                                         <tr>
                                             <td colSpan={5} className="pt-3 text-right text-gray-500">Total</td>
-                                            <td className="pt-3 pr-3 text-right font-bold text-green-700">{rupees(rangeTotal)}</td>
+                                            <td className="pt-3 text-right font-bold text-green-700">{rupees(rangeTotal)}</td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -513,7 +513,7 @@ const Givemedicine = () => {
                         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
                             <div className="flex justify-between items-start mb-4">
                                 <div>
-                                    <h3 className="text-lg font-semibold text-gray-800">Bill {String(openInvoice.invoiceId).slice(-8).toUpperCase()}</h3>
+                                    <h3 className="section-title">Bill {String(openInvoice.invoiceId).slice(-8).toUpperCase()}</h3>
                                     <p className="text-xs text-gray-500">{formatDateTime(openInvoice.createdAt)} · {openInvoice.paymentMethod === "cash" ? "Cash" : "Online"}{openInvoice.paymentId ? ` · ${openInvoice.paymentId}` : ""}</p>
                                 </div>
                                 <button onClick={() => setOpenInvoice(null)} className="text-gray-500 hover:text-red-500"><MdClose size={22} /></button>
@@ -522,19 +522,19 @@ const Givemedicine = () => {
                             {openInvoice.doctor?.name && (
                                 <p className="text-sm text-gray-700"><span className="text-gray-500">Doctor:</span> {doctorName(openInvoice.doctor.name)} · {openInvoice.department}</p>
                             )}
-                            <table className="w-full text-sm mt-4">
+                            <table className="data-table mt-4">
                                 <thead>
-                                    <tr className="text-left text-gray-500 border-b border-gray-200">
-                                        <th className="py-1.5">Medicine</th><th className="py-1.5">Qty</th><th className="py-1.5 text-right">Price</th><th className="py-1.5 text-right">Total</th>
+                                    <tr>
+                                        <th>Medicine</th><th>Qty</th><th className="text-right">Price</th><th className="text-right">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {openInvoice.medicines.map((m, i) => (
                                         <tr key={`${m.medicineId || m.name}-${i}`} className="border-b border-gray-100">
-                                            <td className="py-1.5 text-gray-800">{m.name}</td>
-                                            <td className="py-1.5">{m.quantity}</td>
-                                            <td className="py-1.5 text-right">{rupees(m.price)}</td>
-                                            <td className="py-1.5 text-right">{rupees(m.total ?? (m.price || 0) * (m.quantity || 1))}</td>
+                                            <td className="text-gray-800">{m.name}</td>
+                                            <td>{m.quantity}</td>
+                                            <td className="text-right">{rupees(m.price)}</td>
+                                            <td className="text-right">{rupees(m.total ?? (m.price || 0) * (m.quantity || 1))}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -562,7 +562,7 @@ const Givemedicine = () => {
 
                             <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
                                 {/* Prescribed */}
-                                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                                <div className="card">
                                     <h3 className="font-semibold text-gray-800 mb-3">Prescribed by doctor</h3>
                                     <div className="space-y-2">
                                         {selectedPrescription.medicines?.length > 0 ? (
@@ -589,7 +589,7 @@ const Givemedicine = () => {
                                                                 <span className="text-xs text-green-700">In stock {product.stock} · {rupees(product.price_per_strip)}</span>
                                                                 <button
                                                                     onClick={() => addPrescribedItem(medicine)}
-                                                                    className={`text-xs font-semibold px-2.5 py-1 rounded-lg ${inCart ? "bg-green-100 text-green-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}
+                                                                    className={`text-xs font-semibold px-2.5 py-1 rounded-lg  ${inCart ? "bg-green-100 text-green-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}
                                                                 >
                                                                     {inCart ? "In cart ✓" : "Add"}
                                                                 </button>
@@ -621,7 +621,7 @@ const Givemedicine = () => {
                                 </div>
 
                                 {/* Pharmacy stock */}
-                                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                                <div className="card">
                                     <h3 className="font-semibold text-gray-800 mb-3">Pharmacy stock</h3>
                                     <div className="relative mb-3">
                                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -661,7 +661,7 @@ const Givemedicine = () => {
                                 </div>
 
                                 {/* Cart */}
-                                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col">
+                                <div className="card flex flex-col">
                                     <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
                                         <FiShoppingCart className="mr-2" /> Cart
                                     </h3>
@@ -729,7 +729,7 @@ const Givemedicine = () => {
                                 <button onClick={closeInvoiceDialog} className="hover:bg-white/20 rounded-full p-1"><MdClose size={24} /></button>
                             </div>
                             <div className="p-6">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 text-sm">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-ui mb-5 text-sm">
                                     <div className="rounded-xl bg-blue-50 p-3">
                                         <p className="text-xs text-gray-500">Patient</p>
                                         <p className="font-medium text-gray-800">{selectedPrescription.patient?.name}</p>
@@ -742,19 +742,19 @@ const Givemedicine = () => {
                                     </div>
                                 </div>
 
-                                <table className="w-full text-sm">
+                                <table className="data-table">
                                     <thead>
-                                        <tr className="text-left text-gray-500 border-b border-gray-200">
-                                            <th className="py-2">Medicine</th><th className="py-2">Qty</th><th className="py-2 text-right">Price</th><th className="py-2 text-right">Total</th>
+                                        <tr>
+                                            <th>Medicine</th><th>Qty</th><th className="text-right">Price</th><th className="text-right">Total</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {selectedMedicines.map(medicine => (
-                                            <tr key={getId(medicine)} className="border-b border-gray-100">
-                                                <td className="py-2 text-gray-800">{medicine.product_name}</td>
-                                                <td className="py-2">{medicine.quantity}</td>
-                                                <td className="py-2 text-right">{rupees(medicine.price_per_strip)}</td>
-                                                <td className="py-2 text-right">{rupees(medicine.total)}</td>
+                                            <tr key={getId(medicine)}>
+                                                <td className="text-gray-800">{medicine.product_name}</td>
+                                                <td>{medicine.quantity}</td>
+                                                <td className="text-right">{rupees(medicine.price_per_strip)}</td>
+                                                <td className="text-right">{rupees(medicine.total)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -775,14 +775,14 @@ const Givemedicine = () => {
                                     <button
                                         onClick={handleCashPayment}
                                         disabled={gmloading}
-                                        className="px-5 py-3 rounded-xl bg-gray-700 text-white hover:bg-gray-800 flex items-center justify-center disabled:opacity-60"
+                                        className="btn-size bg-gray-700 text-white hover:bg-gray-800 flex items-center justify-center disabled:opacity-60"
                                     >
                                         <FiDollarSign className="mr-2" /> {gmloading ? "Saving..." : "Cash Payment"}
                                     </button>
                                     <button
                                         onClick={handleOnlinePayment}
                                         disabled={gmloading}
-                                        className="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-green-500 text-white hover:from-blue-600 hover:to-green-600 flex items-center justify-center disabled:opacity-60"
+                                        className="btn-size bg-gradient-to-r from-blue-500 to-green-500 text-white hover:from-blue-600 hover:to-green-600 flex items-center justify-center disabled:opacity-60"
                                     >
                                         <FiCreditCard className="mr-2" /> {gmloading ? "Processing..." : "Pay Online"}
                                     </button>

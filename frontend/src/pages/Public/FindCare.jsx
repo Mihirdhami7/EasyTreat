@@ -9,6 +9,7 @@ import Particles from "../../components/ui/Particles";
 import { body } from "../../components/ui/particleShapes";
 import Reveal from "../../components/ui/Reveal";
 import SearchBox from "../../components/ui/SearchBox";
+import { diseaseImage } from "../../constants/images";
 import { BODY_AREAS, symptomInArea } from "../../constants/bodyAreas";
 import { usePublicDoctors } from "../../hooks/usePublicDoctors";
 import { usePublicStats } from "../../hooks/usePublicStats";
@@ -41,7 +42,7 @@ export default function FindCare() {
 
   return (
     <>
-      <section className="hero-night text-white pt-28 pb-16">
+      <section className="hero-night text-white pt-24 pb-10 sm:pt-28 sm:pb-16">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_1.05fr] gap-x-12 gap-y-6">
           <div className="lg:order-2">
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">Where does it hurt?</h1>
@@ -98,7 +99,7 @@ export default function FindCare() {
                                 {(d.symptoms || []).map((s) => <li key={s} className={`rounded-lg px-2.5 py-1 text-xs ${isMatch(s) ? "bg-green-600 text-white font-semibold" : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200"}`}>{s}</li>)}
                               </ul>
                             </div>
-                            {d.image && <img src={d.image} alt="" className="w-full sm:w-36 h-32 object-cover rounded-lg" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                            {diseaseImage(d) && <img src={diseaseImage(d)} alt="" className="w-full sm:w-36 h-32 object-cover rounded-lg" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
                           </div>
                         </motion.div>
                       )}
@@ -114,9 +115,9 @@ export default function FindCare() {
 
       <DoctorCards doctors={doctors} departments={filtered && shown.length ? [...new Set(shown.map((d) => d.department))] : undefined} topic={area?.label.toLowerCase()} />
 
-      <section id="hospitals" className="scroll-mt-16 bg-white dark:bg-slate-900 py-16">
+      <section id="hospitals" className="scroll-mt-16 bg-white dark:bg-slate-900 py-10 sm:py-16">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <Reveal className="mb-10 max-w-2xl">
+          <Reveal className="mb-6 sm:mb-10 max-w-2xl">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-ink dark:text-white">Now choose where to be treated</h2>
             <p className="mt-4 text-slate-700 dark:text-slate-300">Register with the hospital you want to visit. Going to more than one? Use the same email for each.</p>
           </Reveal>

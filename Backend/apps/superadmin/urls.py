@@ -2,6 +2,7 @@ from django.urls import path
 
 from .contact import ContactView
 from .finance import FinanceView
+from .gmail_views import GmailConnectView, TestEmailView
 from .manage import (
     AdminDetailView, AdminInviteView, AdminsView, HospitalDetailView, HospitalsView, SupplierDetailView,
     SuppliersView,
@@ -25,6 +26,8 @@ urlpatterns = [
     path("finance/", FinanceView.as_view(), name="superadmin-finance"),
     path("settings/", SettingsView.as_view(), name="superadmin-settings"),
     path("settings/test-razorpay/", TestRazorpayView.as_view(), name="superadmin-test-razorpay"),
+    path("settings/gmail/", GmailConnectView.as_view(), name="superadmin-gmail"),
+    path("settings/test-email/", TestEmailView.as_view(), name="superadmin-test-email"),
     path("contact/", ContactView.as_view(), name="contact"),
     path("public-settings/", PublicSettingsView.as_view(), name="public-settings"),
 ]

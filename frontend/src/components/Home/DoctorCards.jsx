@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
-import { FaUserMd } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import { homeForRole, isRole } from "../../constants/roles";
+import { defaultDoctorPhoto } from "../../constants/images";
 import Reveal from "../ui/Reveal";
 
 const FIRST = 6;
@@ -16,7 +16,7 @@ export default function DoctorCards({ doctors, departments, topic }) {
   const list = fitting.length ? fitting : doctors;
   const book = !isAuthenticated ? "/login" : isRole(user?.userType, "Patient") ? "/patient/appointments" : homeForRole(user?.userType);
   return (
-    <section id="doctors" className="aurora scroll-mt-16 py-16">
+    <section id="doctors" className="aurora scroll-mt-16 py-10 sm:py-16">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-ink dark:text-white">Meet our doctors{topic && fitting.length ? <span className="text-green-700 dark:text-green-400"> for {topic}</span> : null}</h2>
@@ -25,7 +25,7 @@ export default function DoctorCards({ doctors, departments, topic }) {
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {list.slice(0, FIRST).map((d) => (
             <li key={d.id} className="flex items-center gap-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 transition duration-300 hover:border-green-600 hover:shadow-lg hover:shadow-blue-950/10">
-              <span aria-hidden className="shrink-0 w-12 h-12 rounded-full grid place-items-center text-xl text-white bg-gradient-to-br from-blue-600 to-green-600"><FaUserMd /></span>
+              <img src={defaultDoctorPhoto(d)} alt="" width="64" height="64" loading="lazy" className="shrink-0 w-16 h-16 rounded-xl object-cover" />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold leading-snug text-brand-ink dark:text-white">{title(d.name)}</span>
                 <span className="block text-sm text-slate-600 dark:text-slate-300">{d.department}, {d.hospital}</span>

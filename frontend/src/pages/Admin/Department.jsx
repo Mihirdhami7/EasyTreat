@@ -301,29 +301,29 @@ const DepartmentManagement = () => {
   const busy = loading || departmentsLoading;
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-green-50 to-blue-50">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gradient-to-br from-green-50 to-blue-50">
       <Slidebar activeTab="department" userType="admin" />
 
-      <div className="flex-1 p-6 overflow-auto mt-16">
+      <div className="page-body">
         <div className="max-w-7xl mx-auto">
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-wrap justify-between items-center gap-3 mb-6 sm:mb-8">
             <div>
-              <h2 className="text-3xl font-bold text-blue-700">Department Management</h2>
+              <h2 className="page-title">Department Management</h2>
               <p className="text-green-600 mt-1">{hospitalName || 'No hospital linked'}</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {/* Add the refresh button here */}
               <button
                 onClick={handleRefresh}
                 disabled={busy}
-                className="flex items-center px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-all"
+                className="flex items-center btn-size bg-blue-100 text-blue-700 hover:bg-blue-200 transition-all"
                 title="Refresh data"
               >
                 <FiRefreshCw className={`${busy ? 'animate-spin' : ''} mr-2`} /> Refresh
               </button>
               <button
                 onClick={() => setShowAddDepartment(true)}
-                className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-green-500 text-white rounded-lg hover:from-blue-700 hover:to-green-600 transition-all"
+                className="flex items-center btn-size bg-gradient-to-r from-blue-600 to-green-500 text-white hover:from-blue-700 hover:to-green-600 transition-all"
               >
                 <FiPlus className="mr-2" /> Add Department
               </button>
@@ -348,10 +348,10 @@ const DepartmentManagement = () => {
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-ui">
             {/* Departments List */}
-            <div className="bg-white rounded-lg shadow-lg p-6 border-t-4 border-blue-500">
-              <h3 className="text-xl font-semibold text-blue-600 mb-4">Departments</h3>
+            <div className="card">
+              <h3 className="section-title mb-4">Departments</h3>
               {departmentsLoading ? (
                 <p className="text-center text-gray-500 py-8">Loading departments...</p>
               ) : departments.length === 0 ? (
@@ -392,9 +392,9 @@ const DepartmentManagement = () => {
 
             {/* Department Details and Edit */}
             {selectedDepartment ? (
-              <div className="bg-white rounded-lg shadow-lg p-6 md:col-span-2 border-t-4 border-green-500">
+              <div className="card md:col-span-2">
                 <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-xl font-semibold text-green-600">
+                  <h3 className="section-title">
                     {selectedDepartment.name} Details
                   </h3>
                   <button
@@ -513,7 +513,7 @@ const DepartmentManagement = () => {
                         key={doctor._id}
                         className={`p-4 border rounded-lg hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50 transition-colors ${(doctor.roles || []).includes(HEAD_ROLE) ? "border-yellow-300 bg-yellow-50/40" : ""}`}
                       >
-                        <div className="flex justify-between items-start">
+                        <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
                           <div>
                             <h5 className="font-medium text-blue-600">{doctor.name}</h5>
                             <p className="text-sm text-gray-600">{doctor.email}</p>
@@ -557,8 +557,8 @@ const DepartmentManagement = () => {
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-lg shadow-lg p-6 md:col-span-2 border-t-4 border-green-500">
-                <h3 className="text-xl font-semibold text-green-600">Select a department to view details</h3>
+              <div className="card md:col-span-2">
+                <h3 className="section-title">Select a department to view details</h3>
                 <p className="text-gray-500 mt-2">Click on a department from the list to view its details and manage doctors.</p>
               </div>
             )}
@@ -566,8 +566,8 @@ const DepartmentManagement = () => {
 
           
           {/* Add Doctor Approval Section */}
-          <div className="bg-white rounded-lg shadow-lg p-6 border-t-4 border-orange-500 mt-8">
-              <h3 className="text-xl font-semibold text-orange-600 mb-4">Doctor Approvals</h3>
+          <div className="card mt-8">
+              <h3 className="section-title mb-4">Doctor Approvals</h3>
               {pendingDoctors.length === 0 ? (
                 <p className="text-center text-gray-500 py-8">No pending doctor approvals</p>
               ) : (
@@ -652,7 +652,7 @@ const DepartmentManagement = () => {
                           <button
                             onClick={() => handleApproveDoctor(doctor)}
                             disabled={!doctor.departmentSelected}
-                            className={`px-3 py-1 ${!doctor.departmentSelected ? 'bg-gray-100 text-gray-400' : 'bg-green-100 text-green-600 hover:bg-green-200'} rounded transition-colors text-sm`}
+                            className={`px-3 py-1  ${!doctor.departmentSelected ? 'bg-gray-100 text-gray-400' : 'bg-green-100 text-green-600 hover:bg-green-200'} rounded transition-colors text-sm`}
                           >
                             Approve & Assign
                           </button>
@@ -717,11 +717,11 @@ const DepartmentManagement = () => {
                 {roleError && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{roleError}</div>}
               </div>
               <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-                <button onClick={() => setRoleDoctor(null)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button onClick={() => setRoleDoctor(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
                 <button
                   onClick={saveRoles}
                   disabled={roleSaving}
-                  className="px-4 py-2 rounded-lg text-white bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 disabled:opacity-60 flex items-center"
+                  className="btn-size text-white bg-gradient-to-r from-blue-600 to-green-500 hover:from-blue-700 hover:to-green-600 disabled:opacity-60 flex items-center"
                 >
                   <FiCheck className="mr-2" /> {roleSaving ? "Saving..." : "Save role"}
                 </button>
@@ -734,7 +734,7 @@ const DepartmentManagement = () => {
         {showAddDepartment && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
-              <h3 className="text-xl font-bold text-blue-600 mb-4">Add New Department</h3>
+              <h3 className="section-title mb-4">Add New Department</h3>
               
               <div className="space-y-4">
                 <div>
@@ -789,14 +789,14 @@ const DepartmentManagement = () => {
               <div className="flex justify-end gap-4 mt-6">
                 <button
                   onClick={() => setShowAddDepartment(false)}
-                  className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                  className="btn-size text-gray-600 hover:bg-gray-100"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleAddDepartment}
                   disabled={loading}
-                  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-green-500 text-white rounded-lg hover:from-blue-700 hover:to-green-600 flex items-center"
+                  className="btn-size bg-gradient-to-r from-blue-600 to-green-500 text-white hover:from-blue-700 hover:to-green-600 flex items-center"
                 >
                   {loading ? "Adding..." : (
                     <>

@@ -163,6 +163,8 @@ export const SUPERADMIN = {
     FINANCE:          `${API_BASE}/superadmin/finance/`,
     SETTINGS:         `${API_BASE}/superadmin/settings/`,
     TEST_RAZORPAY:    `${API_BASE}/superadmin/settings/test-razorpay/`,
+    GMAIL:            `${API_BASE}/superadmin/settings/gmail/`,
+    TEST_EMAIL:       `${API_BASE}/superadmin/settings/test-email/`,
     PUBLIC_SETTINGS:  `${API_BASE}/superadmin/public-settings/`,
     CONTACT:          `${API_BASE}/superadmin/contact/`,
     /** invitation link (no login) */

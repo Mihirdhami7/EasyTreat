@@ -123,12 +123,12 @@ export default function Suppliers() {
   return (
     <div className={PAGE_FRAME}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Suppliers</h1>
+              <h1 className="page-title">Suppliers</h1>
               <p className="text-sm text-gray-500">Supplier companies, their products and the stock orders hospitals place with them</p>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
@@ -136,7 +136,7 @@ export default function Suppliers() {
               <button onClick={load} disabled={loading} className="p-2.5 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm" title="Refresh">
                 <FiRefreshCw className={loading ? "animate-spin" : ""} />
               </button>
-              <button onClick={() => { setFormError(""); setForm({ ...emptySupplier }); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm">
+              <button onClick={() => { setFormError(""); setForm({ ...emptySupplier }); }} className="flex items-center gap-2 btn-size text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm">
                 <FiPlus /> Add supplier
               </button>
             </div>
@@ -154,7 +154,7 @@ export default function Suppliers() {
           )}
 
           {/* KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-ui">
             <KpiCard icon="🚚" label="Suppliers" value={v(cards.suppliers)} sub={`${v(cards.withAccount)} with a login account`} />
             <KpiCard icon="📦" label="Products" value={v(cards.products)} sub="Offered to hospitals" />
             <KpiCard icon="📥" label="Open orders" value={v(cards.openOrders)} sub="Sent or waiting for payment" />
@@ -163,7 +163,7 @@ export default function Suppliers() {
           </div>
 
           {/* Charts */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card className="xl:col-span-2" title="Purchase orders over time" subtitle={`By status · ${data?.periodLabel || ""}`}>
               {!hasTimeline ? <Empty text={loading ? "Loading…" : "No orders in this period."} /> : (
                 <ResponsiveContainer width="100%" height={260}>
@@ -213,32 +213,32 @@ export default function Suppliers() {
           <Card title="All suppliers" subtitle="Companies with a login account, and companies that only appear on products">
             {!rows.length ? <Empty text={loading ? "Loading…" : "No suppliers yet."} /> : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="data-table">
                   <thead>
-                    <tr className="text-left text-gray-500 border-b border-gray-200">
+                    <tr>
                       {["Company", "Account", "Products", "Hospitals", "Orders", "Paid", "Open", "Last order", ""].map((hd) => (
-                        <th key={hd} className="py-2 pr-3 font-medium whitespace-nowrap">{hd}</th>
+                        <th key={hd}>{hd}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((r) => (
-                      <tr key={r.company} className="border-b border-gray-100 last:border-0 align-top">
-                        <td className="py-2.5 pr-3">
+                      <tr key={r.company} className="align-top">
+                        <td>
                           <p className="font-medium text-gray-800">{r.company}</p>
                           {r.account && <p className="text-xs text-gray-500">{r.account.name} · {r.account.email}</p>}
                         </td>
-                        <td className="py-2.5 pr-3"><AccountStatus account={r.account} /></td>
-                        <td className="py-2.5 pr-3 text-gray-700">{r.approvedProducts}/{r.products}<p className="text-xs text-gray-400">approved</p></td>
-                        <td className="py-2.5 pr-3 text-gray-700">{r.hospitals.join(", ") || "—"}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">
+                        <td><AccountStatus account={r.account} /></td>
+                        <td className="text-gray-700">{r.approvedProducts}/{r.products}<p className="text-xs text-gray-400">approved</p></td>
+                        <td className="text-gray-700">{r.hospitals.join(", ") || "—"}</td>
+                        <td className="text-gray-700">
                           {r.orders}
                           {(r.requested + r.processing) > 0 && <p className="text-xs text-yellow-700">{r.requested + r.processing} open</p>}
                         </td>
-                        <td className="py-2.5 pr-3 text-gray-800">{money(r.paid)}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">{money(r.openValue)}</td>
-                        <td className="py-2.5 pr-3 text-gray-700 whitespace-nowrap">{fmtDate(r.lastOrder)}</td>
-                        <td className="py-2.5 text-right whitespace-nowrap">
+                        <td className="text-gray-800">{money(r.paid)}</td>
+                        <td className="text-gray-700">{money(r.openValue)}</td>
+                        <td className="text-gray-700 whitespace-nowrap">{fmtDate(r.lastOrder)}</td>
+                        <td className="text-right whitespace-nowrap">
                           <span className="inline-flex gap-1.5 text-xs">
                             {!r.account && (
                               <button onClick={() => { setFormError(""); setForm({ ...emptySupplier, companyName: r.company }); }}
@@ -248,7 +248,7 @@ export default function Suppliers() {
                               <button onClick={() => resend(r.account)} className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Resend link</button>
                             )}
                             {r.account && !r.account.invitePending && (
-                              <button onClick={() => toggle(r)} className={`px-2.5 py-1 rounded-lg ${r.account.active ? "bg-red-50 text-red-700 hover:bg-red-100" : "bg-green-50 text-green-700 hover:bg-green-100"}`}>
+                              <button onClick={() => toggle(r)} className={`px-2.5 py-1 rounded-lg  ${r.account.active ? "bg-red-50 text-red-700 hover:bg-red-100" : "bg-green-50 text-green-700 hover:bg-green-100"}`}>
                                 {r.account.active ? "Deactivate" : "Activate"}
                               </button>
                             )}
@@ -269,24 +269,24 @@ export default function Suppliers() {
           <Card title="Recent purchase orders" subtitle="Latest 25 across all hospitals">
             {!(data?.recentOrders || []).length ? <Empty text={loading ? "Loading…" : "No orders yet."} /> : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="data-table">
                   <thead>
-                    <tr className="text-left text-gray-500 border-b border-gray-200">
+                    <tr>
                       {["Order", "Date", "Hospital", "Supplier", "Products", "Amount", "Status"].map((hd) => (
-                        <th key={hd} className="py-2 pr-3 font-medium">{hd}</th>
+                        <th key={hd}>{hd}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {data.recentOrders.map((o) => (
-                      <tr key={o.id} className="border-b border-gray-100 last:border-0">
-                        <td className="py-2 pr-3 font-medium text-gray-800">{o.orderNumber}</td>
-                        <td className="py-2 pr-3 text-gray-700 whitespace-nowrap">{fmtDate(o.date)}</td>
-                        <td className="py-2 pr-3 text-gray-700">{o.hospital}</td>
-                        <td className="py-2 pr-3 text-gray-700">{o.supplier}</td>
-                        <td className="py-2 pr-3 text-gray-700">{o.items}</td>
-                        <td className="py-2 pr-3 text-gray-800">{money(o.amount)}</td>
-                        <td className="py-2 pr-3">
+                      <tr key={o.id}>
+                        <td className="font-medium text-gray-800">{o.orderNumber}</td>
+                        <td className="text-gray-700 whitespace-nowrap">{fmtDate(o.date)}</td>
+                        <td className="text-gray-700">{o.hospital}</td>
+                        <td className="text-gray-700">{o.supplier}</td>
+                        <td className="text-gray-700">{o.items}</td>
+                        <td className="text-gray-800">{money(o.amount)}</td>
+                        <td>
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${ORDER_STYLE[o.status] || ORDER_STYLE.requested}`}>{ORDER_LABEL[o.status] || o.status}</span>
                         </td>
                       </tr>
@@ -306,8 +306,8 @@ export default function Suppliers() {
           onClose={() => setForm(null)}
           size="max-w-lg"
           footer={<>
-            <button onClick={() => setForm(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button onClick={saveSupplier} disabled={saving} className="px-5 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2">
+            <button onClick={() => setForm(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button onClick={saveSupplier} disabled={saving} className="btn-size text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2">
               <FiMail /> {saving ? "Sending..." : "Create & send link"}
             </button>
           </>}
@@ -356,8 +356,8 @@ export default function Suppliers() {
           onClose={() => setConfirm(null)}
           size="max-w-md"
           footer={<>
-            <button onClick={() => setConfirm(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button onClick={confirm.action} disabled={saving} className={`px-5 py-2 rounded-lg text-white disabled:opacity-60 ${confirm.danger ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}`}>
+            <button onClick={() => setConfirm(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button onClick={confirm.action} disabled={saving} className={`btn-size text-white disabled:opacity-60 ${confirm.danger ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}`}>
               {saving ? "Working..." : "Confirm"}
             </button>
           </>}

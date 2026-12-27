@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <Intro />
-      <Hero />
+      <Hero stats={stats} />
       <CareStrip stats={stats} />
       <Roles />
       <VisitRecord bookingFee={stats.bookingFee} />

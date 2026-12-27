@@ -3,7 +3,7 @@ Platform settings for the super admin (no more hard-coded fee / payment keys).
 
     GET  /api/superadmin/settings/               current settings (Razorpay secret is masked)
     PUT  /api/superadmin/settings/               {bookingFee?, razorpayKeyId?, razorpayKeySecret?, emailAddress?,
-                                                  emailAppPassword?, brevoApiKey?, emailFromName?, notifications?, emails?}
+                                                  emailAppPassword?, googleClientId?, googleClientSecret?, brevoApiKey?, emailFromName?, notifications?, emails?}
     POST /api/superadmin/settings/test-razorpay/ {razorpayKeyId?, razorpayKeySecret?} -> checks the keys with Razorpay
     GET  /api/superadmin/public-settings/        (no login) values the patient / reception pages need
 """
@@ -18,7 +18,9 @@ from rest_framework.views import APIView
 
 from apps.accounts.authentication import JWTAuthentication
 from apps.accounts.permissions import IsSuperAdmin
-from backend.platform_settings import EMAIL_TYPES, NOTIFICATION_TYPES, get_settings, mail_configured, update_settings
+from backend.platform_settings import (
+    EMAIL_TYPES, NOTIFICATION_TYPES, get_settings, gmail_account, mail_configured, update_settings,
+)
 
 logger = logging.getLogger(__name__)
 KEY_ID_RE = re.compile(r"^rzp_(test|live)_[A-Za-z0-9]{6,}$")
@@ -52,6 +54,10 @@ def _public(s):
         "emailFromName": s["emailFromName"],
         "emailPasswordMasked": _mask(s["emailAppPassword"]),
         "emailPasswordSet": bool(s["emailAppPassword"]),
+        "googleClientId": s["googleClientId"],
+        "googleSecretMasked": _mask(s["googleClientSecret"]),
+        "googleSecretSet": bool(s["googleClientSecret"]),
+        "gmailConnected": bool(gmail_account(s)),
         "brevoKeyMasked": _mask(s["brevoApiKey"]),
         "brevoKeySet": bool(s["brevoApiKey"]),
         "mailbox": {"configured": mail_configured(s), "address": s["emailAddress"]},
@@ -108,6 +114,18 @@ class SettingsView(APIView):
                 return Response({"status": "error", "message": "Brevo API key looks wrong (it starts with xkeysib-). The SMTP key does not work here."}, status=400)
             changes["brevoApiKey"] = brevo_key
         current = get_settings(fresh=True)
+        if "googleClientId" in data:
+            client_id = str(data.get("googleClientId") or "").strip()
+            if client_id and not client_id.endswith(".apps.googleusercontent.com"):
+                return Response({"status": "error", "message": "Google Client ID looks wrong (it ends with .apps.googleusercontent.com)."}, status=400)
+            changes["googleClientId"] = client_id
+        google_secret = str(data.get("googleClientSecret") or "").strip()
+        if google_secret:  # empty = keep the saved secret
+            changes["googleClientSecret"] = google_secret
+        if changes.get("googleClientId", current["googleClientId"]) != current["googleClientId"]:
+            changes["gmailRefreshToken"] = ""  # a connection only works with the client it was made with
+        elif gmail_account(current) and changes.get("emailAddress", current["emailAddress"]) != current["emailAddress"]:
+            return Response({"status": "error", "message": "Emails are sent by the connected Gmail account. Disconnect it to use another address."}, status=400)
         for group, allowed in (("notifications", NOTIFICATION_TYPES), ("emails", EMAIL_TYPES)):
             if isinstance(data.get(group), dict):
                 merged = dict(current[group])
