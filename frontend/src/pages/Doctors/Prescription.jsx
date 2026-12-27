@@ -349,7 +349,7 @@ function Prescription() {
 
     if (!appointmentData) {
         return (
-            <div className="flex h-dvh pt-16 overflow-hidden bg-gradient-to-br from-blue-50 to-green-50">
+            <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
                 <Slidebar />
                 <div className="page-body flex flex-col">
                     <div className="card text-center">
@@ -367,7 +367,7 @@ function Prescription() {
     }
 
     return (
-        <div className="flex h-dvh pt-16 overflow-hidden bg-gradient-to-br from-blue-50 to-green-50">
+        <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
             <Slidebar />
             <div className="page-body flex flex-col">
                 <h2 className="page-title mb-4 flex items-center">

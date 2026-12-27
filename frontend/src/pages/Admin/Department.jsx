@@ -301,7 +301,7 @@ const DepartmentManagement = () => {
   const busy = loading || departmentsLoading;
 
   return (
-    <div className="flex h-dvh pt-16 overflow-hidden bg-gradient-to-br from-green-50 to-blue-50">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Slidebar activeTab="department" userType="admin" />
 
       <div className="page-body">
