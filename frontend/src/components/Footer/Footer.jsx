@@ -18,8 +18,8 @@ export default function Footer() {
             <Link to="/" className="inline-block rounded-xl bg-white dark:bg-white px-3 py-2"><Logo onLight /></Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed">Healthcare made simple for hospitals and patients.</p>
           </div>
-          {COLUMNS.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
+          {COLUMNS.map((c, i) => (
+            <nav key={c.title} aria-label={c.title} className={i === 1 ? "row-span-2 md:row-span-1" : ""}>
               <h2 className="font-bold text-white">{c.title}</h2>
               <ul className="mt-4 space-y-2 text-sm">{c.links.map((l) => <li key={l.label}><Link to={l.to} className={LINK}>{l.label}</Link></li>)}</ul>
             </nav>

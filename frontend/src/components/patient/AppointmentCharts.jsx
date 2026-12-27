@@ -127,7 +127,7 @@ export default function AppointmentCharts({ appointments, loading }) {
           <BarChart data={monthly} barCategoryGap="30%">
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.25)" />
             <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} allowDecimals={false} />
+            <YAxis width={34} tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} allowDecimals={false} />
             <Tooltip content={<CustomTooltip />} />
             <Bar dataKey="scheduled" name="Booked" fill="#60a5fa" radius={[4, 4, 0, 0]} />
             <Bar dataKey="completed" name="Completed" fill="#4ade80" radius={[4, 4, 0, 0]} />

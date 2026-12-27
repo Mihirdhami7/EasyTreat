@@ -170,7 +170,7 @@ export default function Suppliers() {
                   <BarChart data={data.timeline}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                    <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip cursor={CURSOR} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     {ORDER_STATUS.map((s) => <Bar key={s.key} dataKey={s.key} name={s.label} stackId="o" fill={s.color} />)}

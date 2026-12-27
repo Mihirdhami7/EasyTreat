@@ -95,7 +95,7 @@ export default function Finance() {
                   <BarChart data={data.timeline}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                    <YAxis tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={48} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip formatter={(val) => money(val)} cursor={CURSOR} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="booking" name={KIND.booking.label} stackId="in" fill={KIND.booking.color} />

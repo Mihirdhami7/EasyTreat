@@ -431,8 +431,8 @@ const SupplierOrders = () => {
                 <BarChart data={timeline.buckets} barCategoryGap="25%">
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                  <YAxis yAxisId="left" allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                  <YAxis yAxisId="left" width={34} allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                  <YAxis yAxisId="right" width={48} orientation="right" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{ fill: "rgba(37,99,235,0.08)" }} formatter={(val, name) => (name === "Revenue" ? money(val) : val)} />
                   <Bar yAxisId="left" dataKey="orders" name="Orders" fill="#60a5fa" radius={[4, 4, 0, 0]} />
                   <Bar yAxisId="right" dataKey="revenue" name="Revenue" fill="#4ade80" radius={[4, 4, 0, 0]} />

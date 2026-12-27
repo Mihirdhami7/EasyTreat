@@ -69,7 +69,7 @@ const MedicalProducts = () => {
 
       <div className="page-body">
 
-        <div className="flex flex-wrap justify-between items-center gap-3 mb-6 sm:mb-8">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
           <h2 className="page-title flex items-center">
             <FiPackage className="mr-2 text-green-600" />
             Medical Products
@@ -85,7 +85,7 @@ const MedicalProducts = () => {
         </div>
 
         {/* Search and Filter */}
-        <div className="flex flex-wrap gap-4 mb-8">
+        <div className="flex flex-wrap gap-3 sm:gap-4 mb-4 sm:mb-6">
           <div className="flex-1 min-w-[200px]">
             <div className="relative">
               <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -98,7 +98,7 @@ const MedicalProducts = () => {
               />
             </div>
           </div>
-          <div className="w-48">
+          <div className="w-full sm:w-48">
             <div className="relative">
               <FiFilter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               <select

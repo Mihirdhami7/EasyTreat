@@ -111,7 +111,7 @@ function SuperAdminSection() {
                   <BarChart data={data.timeline} barCategoryGap="20%">
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                    <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: "rgba(37,99,235,0.08)" }} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     {STATUS.map((s) => (
@@ -201,7 +201,7 @@ function SuperAdminSection() {
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                    <YAxis tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={48} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip formatter={(val) => money(val)} />
                     <Area type="monotone" dataKey="amount" name="Revenue" stroke="#16a34a" fill="url(#rev)" strokeWidth={2} />
                   </AreaChart>

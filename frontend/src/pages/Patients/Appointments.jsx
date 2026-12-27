@@ -352,11 +352,11 @@ function Appointment() {
       <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       <div className="page-body">
-        <h2 className="page-title flex items-center mb-6">
+        <h2 className="page-title flex items-center mb-1 sm:mb-3">
           <FiCalendar className="mr-2 text-green-600" /> Book Appointments
         </h2>
 
-        <p className="mb-6 text-gray-600">
+        <p className="mb-2 sm:mb-4 text-gray-600">
           Booking at <span className="font-semibold text-blue-700">{hospitalName || "—"}</span>
           {" "}· choose a department, then a doctor.
         </p>
@@ -632,7 +632,7 @@ function Appointment() {
         )}
 
         {/* Appointment charts (all of this patient's appointments at this hospital) */}
-        <div className="mt-12">
+        <div className="mt-6 sm:mt-10">
           <AppointmentCharts appointments={previousAppointments} loading={historyLoading} />
         </div>
 

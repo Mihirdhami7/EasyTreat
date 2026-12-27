@@ -62,7 +62,7 @@ function StatCard({ icon, label, value, sub, onClick }) {
       <div className="min-w-0">
         <p className="text-xs text-gray-500 mb-0.5">{label}</p>
         <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
-        {sub && <p className="text-xs text-gray-400 mt-0.5 truncate">{sub}</p>}
+        {sub && <p className="text-xs text-gray-400 mt-0.5 sm:truncate">{sub}</p>}
       </div>
     </button>
   );
@@ -383,7 +383,7 @@ function AdminSection() {
                   <BarChart data={timeline.buckets} barCategoryGap="25%">
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: "rgba(37,99,235,0.08)" }} />
                     <Bar dataKey="booked" name="Booked" fill="#60a5fa" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="completed" name="Completed" fill="#4ade80" radius={[4, 4, 0, 0]} />
@@ -446,7 +446,7 @@ function AdminSection() {
                   <BarChart data={ordersByStatus}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: "rgba(37,99,235,0.08)" }} />
                     <Bar dataKey="count" name="Orders" radius={[4, 4, 0, 0]}>
                       {ordersByStatus.map((o) => <Cell key={o.name} fill={o.color} />)}
@@ -464,7 +464,7 @@ function AdminSection() {
                   <BarChart data={feesByMonth}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                    <YAxis width={48} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                     <Tooltip formatter={(value) => `₹${Number(value).toLocaleString("en-IN")}`} cursor={{ fill: "rgba(34,197,94,0.08)" }} />
                     <Bar dataKey="amount" name="Collected" fill="#22c55e" radius={[4, 4, 0, 0]} />
                   </BarChart>

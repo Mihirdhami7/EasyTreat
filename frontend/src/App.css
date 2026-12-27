@@ -160,6 +160,11 @@ html { scroll-behavior: smooth; }
   .overflow-x-auto > table { min-width: 48rem; }
 }
 
+/* Phones: with an odd number of number cards the last one fills its row, so no empty hole is left */
+@media (max-width: 639px) {
+  .grid-cols-2.gap-ui > :last-child:nth-child(odd) { grid-column: span 2; }
+}
+
 /* sideways scrolling button rows (departments, periods, tabs) without the scrollbar line */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

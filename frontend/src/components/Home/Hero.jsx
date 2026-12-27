@@ -31,7 +31,7 @@ export default function Hero({ stats }) {
       </div>
       <div ref={heartBox} aria-hidden className="pointer-events-none absolute left-1/2 top-[calc(50%+2rem)] h-px w-px" />
       <HeroCards stats={stats} doctors={doctors} />
-      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 pt-24 pb-8 min-h-[100svh] flex flex-col items-center justify-center text-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 pt-28 pb-12 sm:pt-24 sm:pb-8 sm:min-h-[100svh] flex flex-col items-center justify-center text-center">
         <div>
           <h1 className="text-4xl leading-[1.12] sm:text-5xl lg:text-[2.6rem] xl:text-[2.9rem] font-extrabold tracking-tight text-brand-ink dark:text-white">
             <span className="block overflow-hidden pb-[0.18em] -mb-[0.1em]"><motion.span className="block" {...line(0.1)}>Advanced Healthcare Analytics</motion.span></span>

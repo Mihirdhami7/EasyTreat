@@ -59,9 +59,9 @@ export default function VisitRecord({ bookingFee }) {
         <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-3 sm:gap-6 lg:gap-16 items-center">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-green-700 dark:text-green-400">One visit with EasyTreat</h2>
-            <div className="relative mt-2 h-[12.5rem] sm:h-60 lg:h-[19rem]">
+            <div className="relative mt-2 h-[11.75rem] sm:h-60 lg:h-[19rem]">
               <AnimatePresence initial={false}>
-                <motion.div key={step} className="absolute inset-0" initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -60 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+                <motion.div key={step} className="absolute inset-0 flex flex-col justify-center sm:block" initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -60 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
                   <p className="mb-2 lg:mb-4 flex items-center gap-2.5 sm:text-lg font-semibold text-slate-600 dark:text-slate-400">
                     <span className="shrink-0 w-6 h-6 rounded-full grid place-items-center bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 text-sm"><FiX /></span>
                     <span className="relative">{list[step].problem}

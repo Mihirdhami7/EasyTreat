@@ -249,12 +249,12 @@ function Profile() {
         <PageFrame>
             <div className="page-stack">
                 {/* Header card */}
-                <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-4 sm:p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center gap-6">
-                    <div className="relative shrink-0 self-start md:self-center">
+                <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-4 sm:p-6 text-white shadow-sm flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6">
+                    <div className="relative shrink-0 self-center">
                         <img
                             src={photoSrc}
                             alt={userData.name || "User"}
-                            className="w-28 h-28 rounded-full object-cover border-4 border-white/70 bg-white"
+                            className="w-20 h-20 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-white/70 bg-white"
                             onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = DEFAULT_AVATAR;
@@ -280,7 +280,7 @@ function Profile() {
                         </div>
                         <p className="text-sm text-white/85 mt-2 break-all">{userData.email}</p>
                     </div>
-                    <div className="flex gap-2 shrink-0">
+                    <div className="flex gap-2 shrink-0 w-full sm:w-auto">
                         {!isEditing ? (
                             <button
                                 onClick={() => setIsEditing(true)}

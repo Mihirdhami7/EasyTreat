@@ -153,8 +153,8 @@ function DoctorAppointments() {
 
         {/* Requests awaiting approval */}
         {!loading && !error && (
-          <div className="mb-10">
-            <h2 className="page-title mb-6">Appointment Requests</h2>
+          <div className="mb-6 sm:mb-8">
+            <h2 className="page-title mb-3 sm:mb-4">Appointment Requests</h2>
             {pendingAppointments.length === 0 ? (
               <div className="card text-center">
                 <h3 className="section-title mb-2">No Pending Requests</h3>
@@ -237,8 +237,8 @@ function DoctorAppointments() {
 
         {/* Approved Appointments */}
         {!loading && !error && (
-          <div className="mb-10">
-            <h2 className="page-title mb-6">Pending Appointments</h2>
+          <div className="mb-6 sm:mb-8">
+            <h2 className="page-title mb-3 sm:mb-4">Pending Appointments</h2>
 
             {approvedAppointments.length === 0 ? (
               <div className="card text-center">
@@ -314,7 +314,7 @@ function DoctorAppointments() {
         {/* Completed Appointments */}
         {!loading && !error && (
           <div>
-            <h2 className="page-title mb-6">Completed Appointments</h2>
+            <h2 className="page-title mb-3 sm:mb-4">Completed Appointments</h2>
 
             <div className="card">
               <h3 className="section-title mb-4">Appointments With Prescriptions</h3>

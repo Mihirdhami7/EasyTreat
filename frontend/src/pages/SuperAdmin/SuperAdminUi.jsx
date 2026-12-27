@@ -17,7 +17,7 @@ export function KpiCard({ icon, label, value, sub, change, vs, onClick }) {
       <div className="min-w-0">
         <p className="text-xs text-gray-500 mb-0.5">{label}</p>
         <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
-        <p className="text-xs text-gray-400 mt-0.5 truncate">
+        <p className="text-xs text-gray-400 mt-0.5 sm:truncate">
           {typeof change === "number" && (
             <span className={`font-semibold mr-1 ${up ? "text-green-600" : "text-red-600"}`}>
               {up ? "▲" : "▼"} {Math.abs(change)}%{vs ? ` ${vs} · ` : " "}

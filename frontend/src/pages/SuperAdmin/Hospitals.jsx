@@ -218,7 +218,7 @@ export default function Hospitals() {
                   <BarChart data={chartRows}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip cursor={CURSOR} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="Departments" fill="#a78bfa" radius={[4, 4, 0, 0]} />
@@ -234,7 +234,7 @@ export default function Hospitals() {
                   <BarChart data={chartRows}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip cursor={CURSOR} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="All appointments" fill="#60a5fa" radius={[4, 4, 0, 0]} />
