@@ -54,12 +54,12 @@ export default function Finance() {
   return (
     <div className={PAGE_FRAME}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header + filters */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Finance</h1>
+              <h1 className="page-title">Finance</h1>
               <p className="text-sm text-gray-500">
                 {data ? `${hospital || "All hospitals"} · ${fmtDate(data.range.start)} – ${fmtDate(data.range.end)}` : "Money in and out across hospitals"}
               </p>
@@ -79,7 +79,7 @@ export default function Finance() {
           {error && <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded text-red-700">{error}</div>}
 
           {/* KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-ui">
             <KpiCard icon="💰" label="Income" value={m(c.income)} change={c.incomeChange ?? undefined} vs={vs} sub="Fees + pharmacy" />
             <KpiCard icon="📅" label="Booking fees" value={m(c.booking)} sub={`${money(c.bookingOnline)} online · ${money(c.bookingCash)} cash`} />
             <KpiCard icon="💊" label="Pharmacy bills" value={m(c.pharmacy)} sub={`${money(c.pharmacyOnline)} online · ${money(c.pharmacyCash)} cash`} />
@@ -88,14 +88,14 @@ export default function Finance() {
           </div>
 
           {/* Charts */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             <Card className="xl:col-span-2" title="Money over time" subtitle={`Income (fees + pharmacy) next to supplier purchases · ${data?.periodLabel || ""}`}>
               {!hasTimeline ? <Empty text={loading ? "Loading…" : "No money movements in this period."} /> : (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={data.timeline}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                    <YAxis tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={48} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip formatter={(val) => money(val)} cursor={CURSOR} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="booking" name={KIND.booking.label} stackId="in" fill={KIND.booking.color} />
@@ -147,24 +147,24 @@ export default function Finance() {
                   </ResponsiveContainer>
                 )}
                 <div className="overflow-x-auto mt-4">
-                  <table className="w-full text-sm">
+                  <table className="data-table">
                     <thead>
-                      <tr className="text-left text-gray-500 border-b border-gray-200">
+                      <tr>
                         {["Hospital", "Booking · online", "Booking · cash", "Pharmacy · online", "Pharmacy · cash", "Income", "Purchases"].map((hd) => (
-                          <th key={hd} className="py-2 pr-3 font-medium whitespace-nowrap">{hd}</th>
+                          <th key={hd}>{hd}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {data.byHospital.map((h) => (
-                        <tr key={h.hospital} className="border-b border-gray-100 last:border-0">
-                          <td className="py-2.5 pr-3 font-medium text-gray-800">{h.hospital}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{money(h.bookingOnline)}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{money(h.bookingCash)}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{money(h.pharmacyOnline)}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{money(h.pharmacyCash)}</td>
-                          <td className="py-2.5 pr-3 font-semibold text-green-700">{money(h.income)}</td>
-                          <td className="py-2.5 pr-3 text-orange-600">{money(h.purchases)}</td>
+                        <tr key={h.hospital}>
+                          <td className="font-medium text-gray-800">{h.hospital}</td>
+                          <td className="text-gray-700">{money(h.bookingOnline)}</td>
+                          <td className="text-gray-700">{money(h.bookingCash)}</td>
+                          <td className="text-gray-700">{money(h.pharmacyOnline)}</td>
+                          <td className="text-gray-700">{money(h.pharmacyCash)}</td>
+                          <td className="font-semibold text-green-700">{money(h.income)}</td>
+                          <td className="text-orange-600">{money(h.purchases)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -182,7 +182,7 @@ export default function Finance() {
               <div className="flex bg-gray-100 rounded-lg p-0.5">
                 {TX_FILTERS.map((f) => (
                   <button key={f.key} onClick={() => setTxFilter(f.key)}
-                    className={`px-2.5 py-1 text-xs rounded-md ${txFilter === f.key ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}>
+                    className={`px-2.5 py-1 text-xs rounded-md  ${txFilter === f.key ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}>
                     {f.label}
                   </button>
                 ))}
@@ -191,26 +191,26 @@ export default function Finance() {
           >
             {!txs.length ? <Empty text={loading ? "Loading…" : "No payments in this period."} /> : (
               <div className="overflow-x-auto max-h-[28rem] overflow-y-auto">
-                <table className="w-full text-sm">
+                <table className="data-table">
                   <thead className="sticky top-0 bg-white">
-                    <tr className="text-left text-gray-500 border-b border-gray-200">
+                    <tr>
                       {["Date", "Hospital", "Type", "From / to", "Method", "Reference", "Amount"].map((hd) => (
-                        <th key={hd} className="py-2 pr-3 font-medium">{hd}</th>
+                        <th key={hd}>{hd}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {txs.map((t, i) => (
                       <tr key={`${t.reference}-${i}`} className="border-b border-gray-100 last:border-0">
-                        <td className="py-2 pr-3 text-gray-700 whitespace-nowrap">{fmtDate(t.date)}</td>
-                        <td className="py-2 pr-3 text-gray-700">{t.hospital}</td>
-                        <td className="py-2 pr-3">
+                        <td className="text-gray-700 whitespace-nowrap">{fmtDate(t.date)}</td>
+                        <td className="text-gray-700">{t.hospital}</td>
+                        <td>
                           <span className="px-2 py-0.5 rounded-full text-xs font-medium text-white" style={{ background: KIND[t.kind]?.color }}>{KIND[t.kind]?.label}</span>
                         </td>
-                        <td className="py-2 pr-3 text-gray-700">{t.party || "—"}</td>
-                        <td className="py-2 pr-3 text-gray-700 capitalize">{t.method}</td>
-                        <td className="py-2 pr-3 text-xs text-gray-500 font-mono">{t.reference}</td>
-                        <td className={`py-2 pr-3 font-semibold ${t.kind === "purchase" ? "text-orange-600" : "text-green-700"}`}>
+                        <td className="text-gray-700">{t.party || "—"}</td>
+                        <td className="text-gray-700 capitalize">{t.method}</td>
+                        <td className="text-xs text-gray-500 font-mono">{t.reference}</td>
+                        <td className={`font-semibold ${t.kind === "purchase" ? "text-orange-600" : "text-green-700"}`}>
                           {t.kind === "purchase" ? "−" : "+"}{money(t.amount)}
                         </td>
                       </tr>

@@ -132,25 +132,25 @@ const SupplierProducts = () => {
     <div className={PAGE_FRAME}>
       <Slidebar activeTab="suppproduct" />
 
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">My Products</h1>
+              <h1 className="page-title">My Products</h1>
               <p className="text-sm text-gray-500">Medicines and supplies you offer to hospitals</p>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={fetchProducts}
                 disabled={loading}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm"
+                className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-blue-700 hover:bg-blue-50 shadow-sm"
               >
                 <FiRefreshCw className={loading ? "animate-spin" : ""} /> Refresh
               </button>
               <button
                 onClick={() => setShowAddProductModal(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm"
+                className="flex items-center gap-2 btn-size text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm"
               >
                 <FiPlus /> Add New Product
               </button>
@@ -164,7 +164,7 @@ const SupplierProducts = () => {
           )}
 
           {/* Product summary (click to filter) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-ui">
             <StatCard icon="📦" label="Total Products" value={v(products.length)} sub={`${stats.hospitals.length} hospitals`} onClick={() => setFilter("all")} active={filter === "all"} />
             <StatCard icon="✅" label="Approved" value={v(stats.approved)} sub={`Stock value ${money(stats.stockValue)}`} onClick={() => setFilter("approved")} active={filter === "approved"} />
             <StatCard icon="🕒" label="Awaiting Approval" value={v(stats.pending)} sub="Hospital admin must approve" onClick={() => setFilter("pending")} active={filter === "pending"} />
@@ -181,7 +181,7 @@ const SupplierProducts = () => {
                   <button
                     key={f.key}
                     onClick={() => setFilter(f.key)}
-                    className={`px-2.5 py-1 text-xs rounded-md ${filter === f.key ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}
+                    className={`px-2.5 py-1 text-xs rounded-md  ${filter === f.key ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}
                   >
                     {f.label}
                   </button>
@@ -210,37 +210,37 @@ const SupplierProducts = () => {
               <Empty text={loading ? "Loading products…" : "No products found."} />
             ) : (
               <div className="overflow-x-auto max-h-[32rem] overflow-y-auto">
-                <table className="w-full text-sm">
+                <table className="data-table">
                   <thead className="sticky top-0 bg-white">
-                    <tr className="text-left text-gray-500 border-b border-gray-200">
-                      <th className="py-2 pr-3 font-medium">Product</th>
-                      <th className="py-2 pr-3 font-medium">Hospital</th>
-                      <th className="py-2 pr-3 font-medium">Department</th>
-                      <th className="py-2 pr-3 font-medium">Price / strip</th>
-                      <th className="py-2 pr-3 font-medium">Stock</th>
-                      <th className="py-2 pr-3 font-medium">Approval</th>
-                      <th className="py-2 font-medium text-right">Details</th>
+                    <tr>
+                      <th>Product</th>
+                      <th>Hospital</th>
+                      <th>Department</th>
+                      <th>Price / strip</th>
+                      <th>Stock</th>
+                      <th>Approval</th>
+                      <th className="text-right">Details</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredProducts.map((product, index) => (
-                      <tr key={getId(product) || index} className="border-b border-gray-100 last:border-0">
-                        <td className="py-2.5 pr-3">
+                      <tr key={getId(product) || index}>
+                        <td>
                           <p className="font-medium text-gray-800">{product.product_name}</p>
                           <p className="text-xs text-gray-500">{product.product_type}</p>
                         </td>
-                        <td className="py-2.5 pr-3 text-gray-700">{product.hospitalName}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">{product.department || "General"}</td>
-                        <td className="py-2.5 pr-3 text-gray-700">₹{product.price_per_strip}</td>
-                        <td className="py-2.5 pr-3">
+                        <td className="text-gray-700">{product.hospitalName}</td>
+                        <td className="text-gray-700">{product.department || "General"}</td>
+                        <td className="text-gray-700">₹{product.price_per_strip}</td>
+                        <td>
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${stockBadge(product.stock)}`}>{product.stock ?? 0}</span>
                         </td>
-                        <td className="py-2.5 pr-3">
+                        <td>
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${product.is_approved ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-800"}`}>
                             {product.is_approved ? "Approved" : "Pending"}
                           </span>
                         </td>
-                        <td className="py-2.5 text-right">
+                        <td className="text-right">
                           <button
                             onClick={() => setSelectedProduct(product)}
                             className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100"
@@ -266,7 +266,7 @@ const SupplierProducts = () => {
           onClose={() => setSelectedProduct(null)}
           size="max-w-md"
           footer={
-            <button onClick={() => setSelectedProduct(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
+            <button onClick={() => setSelectedProduct(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">
               Close
             </button>
           }
@@ -304,20 +304,20 @@ const SupplierProducts = () => {
           size="max-w-3xl"
           footer={
             <>
-              <button onClick={() => setShowAddProductModal(false)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
+              <button onClick={() => setShowAddProductModal(false)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">
                 Cancel
               </button>
               <button
                 onClick={handleAddProduct}
                 disabled={addProductLoading}
-                className="px-5 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2"
+                className="btn-size text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2"
               >
                 <FiPlus /> {addProductLoading ? "Adding..." : "Add Product"}
               </button>
             </>
           }
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
             <div className="space-y-4">
               <div>
                 <label htmlFor="name" className={labelClass}>Product Name <span className="text-red-500">*</span></label>

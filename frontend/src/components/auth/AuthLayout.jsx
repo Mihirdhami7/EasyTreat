@@ -23,7 +23,7 @@ export default function AuthLayout({ title, subtitle, children, footer, wide = f
               <h2 className="mt-8 text-3xl font-bold leading-tight">Healthcare made simple for everyone.</h2>
               <p className="mt-3 text-white/85 text-sm">Appointments, prescriptions, pharmacy and hospital management in one place.</p>
             </div>
-            <img src="/images/account.png" alt="" className="w-full max-w-xs mx-auto my-8 drop-shadow-xl" />
+            <img src="/images/people/care.webp" alt="" className="w-full aspect-[3/2] object-cover rounded-2xl my-8 shadow-xl" />
             <ul className="space-y-4">
               {FEATURES.map((f) => (
                 <li key={f.title} className="flex gap-3">

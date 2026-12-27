@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Slidebar from "../../components/Sidebar";
+import { defaultDoctorPhoto, doctorPhoto } from "../../constants/images";
 import AppointmentCharts from "../../components/patient/AppointmentCharts";
 import { FiCalendar, FiPhoneCall } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
@@ -347,15 +348,15 @@ function Appointment() {
   };
 
   return (
-    <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <div className="flex-1 p-6 overflow-y-auto">
-        <h2 className="text-3xl font-bold flex items-center mb-6 text-blue-700">
+      <div className="page-body">
+        <h2 className="page-title flex items-center mb-1 sm:mb-3">
           <FiCalendar className="mr-2 text-green-600" /> Book Appointments
         </h2>
 
-        <p className="mb-6 text-gray-600">
+        <p className="mb-2 sm:mb-4 text-gray-600">
           Booking at <span className="font-semibold text-blue-700">{hospitalName || "—"}</span>
           {" "}· choose a department, then a doctor.
         </p>
@@ -394,14 +395,14 @@ function Appointment() {
         {hospitalName && !departmentsLoading && !departmentsError && (
           <>
             {/* Department Selection */}
-            <div className="flex space-x-4 mb-6 overflow-x-auto py-2">
+            <div className="no-scrollbar flex gap-2 sm:gap-3 mb-3 overflow-x-auto py-2 -mx-4 px-4 sm:mx-0 sm:px-0">
               {departments.length > 0 ? (
                 departments.map((dept) => (
                   <button
                     key={dept.id}
                     onClick={() => handleDepartmentSelect(dept)}
                     title={dept.description || ""}
-                    className={`px-6 py-3 rounded-lg border-2 transition-all duration-300 ${
+                    className={`shrink-0 whitespace-nowrap btn-size border transition-all duration-300 ${
                       selectedDepartment && selectedDepartment.id === dept.id
                         ? "bg-blue-500 text-white border-blue-600 shadow-md"
                         : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
@@ -431,39 +432,40 @@ function Appointment() {
                   <p className="text-red-700">{doctorsError}</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-ui">
                   {doctors.length > 0 ? (
                     doctors.map((doctor) => (
                       <div
                         key={doctor._id || doctor.email}
-                        className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+                        className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
                       >
                         <div className="relative">
                           <img
-                            src="/images/doctor.png"
+                            src={doctorPhoto(doctor)}
                             alt={doctor.name}
-                            className="w-full h-48 object-cover rounded-t-xl"
+                            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = defaultDoctorPhoto(doctor); }}
+                            className="w-full h-32 sm:h-36 object-cover rounded-t-xl"
                           />
                         </div>
 
-                        <div className="p-5">
-                          <h3 className="font-bold text-xl mb-2 text-gray-800">{doctor.name || "N/A"}</h3>
-                          <div className="space-y-2">
+                        <div className="p-4">
+                          <h3 className="font-bold text-base mb-1 text-gray-800">{doctor.name || "N/A"}</h3>
+                          <div className="space-y-0.5">
                             <p className="text-blue-600 font-medium">{doctor.specialization || doctor.department || "N/A"}</p>
                             {doctor.qualification && <p className="text-gray-600">{doctor.qualification}</p>}
                             <p className="text-gray-500 text-sm">{doctor.email}</p>
                           </div>
 
-                          <div className="mt-6 flex gap-3">
+                          <div className="mt-3 flex gap-2">
                             <button
-                              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg flex items-center justify-center transition-colors"
+                              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white btn-size flex items-center justify-center transition-colors"
                               onClick={() => openModal(doctor)}
                             >
                               <FiCalendar className="mr-2" /> Book
                             </button>
                             {doctor.contactNo && (
                               <a
-                                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-4 rounded-lg flex items-center justify-center transition-colors"
+                                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 btn-size flex items-center justify-center transition-colors"
                                 href={`tel:${doctor.contactNo}`}
                               >
                                 <FiPhoneCall className="mr-2" /> Call
@@ -501,18 +503,19 @@ function Appointment() {
                 </button>
               </div>
 
-              <div className="p-8 overflow-y-auto flex-1 custom-scrollbar">
+              <div className="p-4 sm:p-8 overflow-y-auto flex-1 custom-scrollbar">
                 {/* Doctor info */}
                 <div className="flex items-center mb-6 border-b pb-6">
-                  <div className="w-24 h-24 rounded-full overflow-hidden mr-6 bg-gray-200">
+                  <div className="w-16 h-16 sm:w-24 sm:h-24 shrink-0 rounded-full overflow-hidden mr-4 sm:mr-6 bg-gray-200">
                     <img
-                      src="/images/doctor.png"
+                      src={doctorPhoto(selectedDoctor)}
                       alt={selectedDoctor.name}
+                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = defaultDoctorPhoto(selectedDoctor); }}
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-gray-800">{selectedDoctor.name || "N/A"}</h3>
+                    <h3 className="section-title">{selectedDoctor.name || "N/A"}</h3>
                     <p className="text-blue-600 font-medium">{selectedDoctor.specialization || selectedDepartment?.name || "N/A"}</p>
                     {selectedDoctor.qualification && <p className="text-gray-600">{selectedDoctor.qualification}</p>}
                     <p className="text-gray-500 text-sm">{selectedDoctor.email}</p>
@@ -543,7 +546,7 @@ function Appointment() {
                 )}
 
                 {/* Form fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-ui mb-6">
                   <div>
                     <label className="block text-gray-700 font-medium mb-2">Select Date</label>
                     <DateField
@@ -610,13 +613,13 @@ function Appointment() {
                 {/* Action buttons */}
                 <div className="flex space-x-4">
                   <button
-                    className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 px-4 rounded-lg font-medium transition-all"
+                    className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 btn-size font-medium transition-all"
                     onClick={closeModal}
                   >
                     Cancel
                   </button>
                   <button
-                    className="flex-1 bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 text-white py-3 px-4 rounded-lg font-medium transition-all disabled:opacity-50"
+                    className="flex-1 bg-gradient-to-r from-blue-500 to-green-500 hover:from-blue-600 hover:to-green-600 text-white btn-size font-medium transition-all disabled:opacity-50"
                     onClick={handleBook}
                     disabled={bookingLoading}
                   >
@@ -629,28 +632,28 @@ function Appointment() {
         )}
 
         {/* Appointment charts (all of this patient's appointments at this hospital) */}
-        <div className="mt-12">
+        <div className="mt-6 sm:mt-10">
           <AppointmentCharts appointments={previousAppointments} loading={historyLoading} />
         </div>
 
         {/* Appointment history (all statuses) */}
-        <div className="mt-6 w-full bg-white p-6 rounded-lg shadow-lg border border-blue-100">
-          <h2 className="text-2xl font-bold mb-1 text-blue-700">My Appointments</h2>
+        <div className="mt-6 w-full card">
+          <h2 className="section-title mb-1">My Appointments</h2>
           <p className="text-sm text-gray-500 mb-4">Last 30 days and upcoming. Prescriptions and payments are on your Home page.</p>
           {historyError && <p className="text-red-600 text-sm mb-3">{historyError}</p>}
           {historyLoading ? (
             <p className="text-gray-500 text-center py-6">Loading...</p>
           ) : recentAppointments.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
+              <table className="data-table">
                 <thead>
-                  <tr className="bg-gradient-to-r from-blue-50 to-green-50">
-                    <th className="border border-blue-200 p-3 text-left text-gray-700">Doctor Name</th>
-                    <th className="border border-blue-200 p-3 text-left text-gray-700">Hospital / Department</th>
-                    <th className="border border-blue-200 p-3 text-left text-gray-700">Date &amp; Time</th>
-                    <th className="border border-blue-200 p-3 text-left text-gray-700">Status</th>
-                    <th className="border border-blue-200 p-3 text-left text-gray-700">Payment</th>
-                    <th className="border border-blue-200 p-3 text-left text-gray-700">Prescription</th>
+                  <tr>
+                    <th>Doctor Name</th>
+                    <th>Hospital / Department</th>
+                    <th>Date &amp; Time</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Prescription</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -663,11 +666,11 @@ function Appointment() {
                       (appointment.status === "pending" || appointment.status === "approved") && !isPaid(appointment);
                     return (
                       <tr key={appointment._id} className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-green-50">
-                        <td className="border border-blue-200 p-3">{appointment.doctor?.name || "N/A"}</td>
-                        <td className="border border-blue-200 p-3">
+                        <td>{appointment.doctor?.name || "N/A"}</td>
+                        <td>
                           {appointment.hospitalName} / {appointment.department}
                         </td>
-                        <td className="border border-blue-200 p-3">
+                        <td>
                           {appointment.acceptedDate || appointment.appointmentDate}{" "}
                           {appointment.acceptedTime || appointment.requestedTime}
                           {rescheduled && (
@@ -676,7 +679,7 @@ function Appointment() {
                             </div>
                           )}
                         </td>
-                        <td className="border border-blue-200 p-3">
+                        <td>
                           <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${statusClass(appointment.status)}`}>
                             {appointment.status || "Unknown"}
                           </span>
@@ -684,7 +687,7 @@ function Appointment() {
                             <div className="text-xs text-gray-500 mt-1">{appointment.rejectionReason}</div>
                           )}
                         </td>
-                        <td className="border border-blue-200 p-3 text-sm">
+                        <td className="text-sm">
                           {isPaid(appointment) ? (
                             <span className="text-green-700">Paid</span>
                           ) : canPay ? (
@@ -699,7 +702,7 @@ function Appointment() {
                             <span className="text-gray-400">-</span>
                           )}
                         </td>
-                        <td className="border border-blue-200 p-3 text-sm">
+                        <td className="text-sm">
                           {prescriptionsByAppt[appointment._id] ? (
                             <PrescriptionActions prescriptionId={prescriptionsByAppt[appointment._id]} showEmail={false} />
                           ) : appointment.status === "completed" ? (

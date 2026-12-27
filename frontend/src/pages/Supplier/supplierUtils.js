@@ -49,6 +49,6 @@ export const sortByNewest = (orders) =>
   [...orders].sort((a, b) => (orderDate(b)?.getTime() || 0) - (orderDate(a)?.getTime() || 0));
 
 // shared class names
-export const PAGE_FRAME = "flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900";
+export const PAGE_FRAME = "flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900";
 export const inputClass = "w-full p-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white";
 export const labelClass = "block text-xs font-medium text-gray-600 mb-1";

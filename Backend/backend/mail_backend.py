@@ -1,7 +1,8 @@
 """
 Email backend that sends with the account chosen on the super admin Settings page.
 
-    Brevo API key saved -> Brevo's HTTPS API (works on Render's free plan, which blocks the SMTP ports)
+    Gmail connected     -> Gmail API over HTTPS (works on Render's free plan, which blocks the SMTP ports)
+    Brevo API key saved -> Brevo's HTTPS API (works there too)
     otherwise           -> Gmail SMTP (address + App Password)
 
 Every email in the app (sign-up codes, password reset, invitations, prescription PDFs)
@@ -13,7 +14,8 @@ import requests
 from django.conf import settings
 from django.core.mail.backends.smtp import EmailBackend as SMTPBackend
 
-from backend.platform_settings import brevo_api_key, mail_config, mail_sender
+from backend import gmail_api
+from backend.platform_settings import brevo_api_key, gmail_account, mail_config, mail_sender
 
 BREVO_URL = "https://api.brevo.com/v3/smtp/email"
 
@@ -44,14 +46,27 @@ class SettingsEmailBackend(SMTPBackend):
         super().__init__(*args, username=username or address, password=password or app_password, **kwargs)
 
     def send_messages(self, email_messages):
-        api_key = brevo_api_key()
-        if api_key:
+        gmail, api_key = gmail_account(), brevo_api_key()
+        if api_key and not gmail:
             return sum(self._send_with_brevo(api_key, message) for message in email_messages)
         _, _, from_header = mail_config()
         if from_header:
             for message in email_messages:
                 message.from_email = from_header  # always send as the system mailbox
+        if gmail:
+            return sum(self._send_with_gmail(gmail, message) for message in email_messages)
         return super().send_messages(email_messages)
+
+    def _send_with_gmail(self, account, message):
+        if not message.recipients():
+            return 0
+        try:
+            gmail_api.send(account, message)
+        except gmail_api.GmailError:
+            if not self.fail_silently:
+                raise
+            return 0
+        return 1
 
     def _send_with_brevo(self, api_key, message):
         if not message.to:

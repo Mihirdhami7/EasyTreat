@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { FiCheck, FiX } from "react-icons/fi";
 import Logo from "../ui/Logo";
 
@@ -12,28 +12,56 @@ const steps = (fee) => [
   { who: "Pharmacy", problem: "One more wait for the medicines", title: "The pharmacy already knows.", text: "The medicines are billed in moments, the stock updates itself, and the patient goes home.", field: "Medicines", value: "Billed and collected" },
 ];
 
-/** Pinned story: each scroll step crosses out one problem, shows how it is solved and fills in one line of the visit (example data). */
+const PINNED = "(min-width: 1024px)"; // same as the lg: classes below
+const STEP_MS = 3500;
+
+/** Large screens: a pinned story, each scroll step crosses out one problem, shows how it is solved and fills in one line of the visit (example data).
+ * Phones and tablets: a normal section without the pinned empty space; the steps go on by themselves until one is tapped. */
 export default function VisitRecord({ bookingFee }) {
   const ref = useRef(null);
   const [step, setStep] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const list = steps(bookingFee);
-  useMotionValueEvent(scrollYProgress, "change", (v) => setStep(Math.max(0, Math.min(list.length - 1, Math.floor(v * list.length)))));
+  const [pinned, setPinned] = useState(() => window.matchMedia(PINNED).matches);
+  const [tapped, setTapped] = useState(false);
+  const cardRef = useRef(null);
+  const visible = useInView(cardRef, { amount: 0.4 });
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const media = window.matchMedia(PINNED);
+    const onChange = () => setPinned(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (pinned || tapped || reducedMotion || !visible || step >= list.length - 1) return undefined;
+    const timer = setTimeout(() => setStep(step + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [pinned, tapped, reducedMotion, visible, step, list.length]);
+
+  useMotionValueEvent(scrollYProgress, "change", (v) => pinned && setStep(Math.max(0, Math.min(list.length - 1, Math.floor(v * list.length)))));
 
   const goTo = (i) => {
+    if (!pinned) {
+      setTapped(true);
+      setStep(i);
+      return;
+    }
     const room = ref.current.offsetHeight - window.innerHeight;
     window.scrollTo({ top: ref.current.getBoundingClientRect().top + window.scrollY + (room * (i + 0.5)) / list.length });
   };
 
   return (
-    <section ref={ref} id="visit" className="relative h-[380vh] bg-white dark:bg-slate-900">
-      <div className="sticky top-0 h-[100svh] flex items-center overflow-hidden pt-16">
+    <section ref={ref} id="visit" className="relative lg:h-[380vh] scroll-mt-16 bg-white dark:bg-slate-900">
+      <div className="py-10 sm:py-14 overflow-hidden lg:sticky lg:top-0 lg:h-[100svh] lg:flex lg:items-center lg:pt-16 lg:pb-0">
         <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-3 sm:gap-6 lg:gap-16 items-center">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-green-700 dark:text-green-400">One visit with EasyTreat</h2>
-            <div className="relative mt-2 h-[12.5rem] sm:h-60 lg:h-[19rem]">
+            <div className="relative mt-2 h-[11.75rem] sm:h-60 lg:h-[19rem]">
               <AnimatePresence initial={false}>
-                <motion.div key={step} className="absolute inset-0" initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -60 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+                <motion.div key={step} className="absolute inset-0 flex flex-col justify-center sm:block" initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -60 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
                   <p className="mb-2 lg:mb-4 flex items-center gap-2.5 sm:text-lg font-semibold text-slate-600 dark:text-slate-400">
                     <span className="shrink-0 w-6 h-6 rounded-full grid place-items-center bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 text-sm"><FiX /></span>
                     <span className="relative">{list[step].problem}
@@ -54,7 +82,7 @@ export default function VisitRecord({ bookingFee }) {
             </div>
           </div>
 
-          <div aria-hidden className="brand-panel rounded-3xl p-3 sm:p-8">
+          <div ref={cardRef} aria-hidden className="brand-panel rounded-3xl p-3 sm:p-8">
             <motion.div className="mx-auto max-w-md rounded-2xl bg-white dark:bg-slate-800 p-4 sm:p-7 shadow-2xl" animate={{ rotate: [-1.5, 1, -0.8, 1.2, 0][step] }} transition={{ type: "spring", stiffness: 90, damping: 12 }}>
               <div className="hidden sm:flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-700">
                 <Logo />

@@ -169,22 +169,22 @@ export default function Hospitals() {
   return (
     <div className={PAGE_FRAME}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Hospitals</h1>
+              <h1 className="page-title">Hospitals</h1>
               <p className="text-sm text-gray-500">Every hospital on the platform, its departments and its admins</p>
             </div>
-            <div className="flex gap-2">
-              <button onClick={load} disabled={loading} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm">
+            <div className="flex flex-wrap gap-2">
+              <button onClick={load} disabled={loading} className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-blue-700 hover:bg-blue-50 shadow-sm">
                 <FiRefreshCw className={loading ? "animate-spin" : ""} /> Refresh
               </button>
-              <button onClick={() => { setFormError(""); setAdminForm({ ...emptyAdmin }); }} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-green-700 rounded-xl hover:bg-green-50 shadow-sm">
+              <button onClick={() => { setFormError(""); setAdminForm({ ...emptyAdmin }); }} className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-green-700 hover:bg-green-50 shadow-sm">
                 <FiMail /> Add hospital admin
               </button>
-              <button onClick={() => { setFormError(""); setHospitalForm({ ...emptyHospital }); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm">
+              <button onClick={() => { setFormError(""); setHospitalForm({ ...emptyHospital }); }} className="flex items-center gap-2 btn-size text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm">
                 <FiPlus /> Add hospital
               </button>
             </div>
@@ -202,7 +202,7 @@ export default function Hospitals() {
           )}
 
           {/* KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-ui">
             <KpiCard icon="🏥" label="Hospitals" value={v(hospitals.length)} sub={totals.noAdmin ? `${totals.noAdmin} without an admin` : "All have an admin"} />
             <KpiCard icon="🛡️" label="Hospital admins" value={v(totals.admins)} sub={`${totals.activeAdmins} active · ${totals.invites} invited`} />
             <KpiCard icon="🏷️" label="Departments" value={v(totals.departments)} sub="Across all hospitals" />
@@ -211,14 +211,14 @@ export default function Hospitals() {
           </div>
 
           {/* Charts */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-ui">
             <Card title="Staff and patients by hospital" subtitle="Current totals">
               {!chartRows.length ? <Empty text={loading ? "Loading…" : "No hospitals yet."} /> : (
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={chartRows}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip cursor={CURSOR} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="Departments" fill="#a78bfa" radius={[4, 4, 0, 0]} />
@@ -234,7 +234,7 @@ export default function Hospitals() {
                   <BarChart data={chartRows}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID} />
                     <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
+                    <YAxis width={34} allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
                     <Tooltip cursor={CURSOR} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="All appointments" fill="#60a5fa" radius={[4, 4, 0, 0]} />
@@ -247,7 +247,7 @@ export default function Hospitals() {
 
           {/* Hospital cards */}
           {loading && !hospitals.length ? <Empty text="Loading hospitals…" /> : (
-            <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 2xl:grid-cols-2 gap-ui">
               {hospitals.map((h) => {
                 const open = !!openDepts[h.id];
                 const hasAdmin = h.admins.some((a) => a.active || a.invitePending);
@@ -255,7 +255,7 @@ export default function Hospitals() {
                   <div key={h.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                     <div className="bg-gradient-to-r from-blue-50 to-green-50 px-5 py-4 flex justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="text-lg font-bold text-gray-800">🏥 {h.name}</h2>
+                        <h2 className="section-title">🏥 {h.name}</h2>
                         {h.description && <p className="text-sm text-gray-600">{h.description}</p>}
                         <p className="text-xs text-gray-500 mt-1">
                           {h.address && <span className="mr-3">📍 {h.address}</span>}
@@ -302,7 +302,7 @@ export default function Hospitals() {
                                 )}
                                 <button onClick={() => setMoveAdmin({ admin: a, hospitalName: h.name })} className="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200">Move</button>
                                 {!a.invitePending && (
-                                  <button onClick={() => toggleActive(a)} className={`px-2.5 py-1 rounded-lg ${a.active ? "bg-red-50 text-red-700 hover:bg-red-100" : "bg-green-50 text-green-700 hover:bg-green-100"}`}>
+                                  <button onClick={() => toggleActive(a)} className={`px-2.5 py-1 rounded-lg  ${a.active ? "bg-red-50 text-red-700 hover:bg-red-100" : "bg-green-50 text-green-700 hover:bg-green-100"}`}>
                                     {a.active ? "Deactivate" : "Activate"}
                                   </button>
                                 )}
@@ -340,7 +340,7 @@ export default function Hospitals() {
             <Card title="Admins without a hospital" subtitle="Their hospital no longer exists — move them to a hospital">
               <div className="space-y-2">
                 {unassigned.map((a) => (
-                  <div key={a.id} className="flex justify-between items-center p-2.5 rounded-xl border border-gray-100 text-sm">
+                  <div key={a.id} className="flex flex-wrap justify-between items-center gap-2 p-2.5 rounded-xl border border-gray-100 text-sm">
                     <span>{a.name} · <span className="text-gray-500">{a.email}</span></span>
                     <button onClick={() => setMoveAdmin({ admin: a, hospitalName: "" })} className="text-xs px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200">Move</button>
                   </div>
@@ -359,8 +359,8 @@ export default function Hospitals() {
           onClose={() => setHospitalForm(null)}
           size="max-w-lg"
           footer={<>
-            <button onClick={() => setHospitalForm(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button onClick={saveHospital} disabled={saving} className="px-5 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-60">{saving ? "Saving..." : "Save"}</button>
+            <button onClick={() => setHospitalForm(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button onClick={saveHospital} disabled={saving} className="btn-size text-white bg-green-600 hover:bg-green-700 disabled:opacity-60">{saving ? "Saving..." : "Save"}</button>
           </>}
         >
           <div className="space-y-4">
@@ -398,8 +398,8 @@ export default function Hospitals() {
           onClose={() => setAdminForm(null)}
           size="max-w-lg"
           footer={<>
-            <button onClick={() => setAdminForm(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button onClick={saveAdmin} disabled={saving} className="px-5 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2">
+            <button onClick={() => setAdminForm(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button onClick={saveAdmin} disabled={saving} className="btn-size text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 flex items-center gap-2">
               <FiMail /> {saving ? "Sending..." : "Create & send link"}
             </button>
           </>}
@@ -456,8 +456,8 @@ export default function Hospitals() {
           onClose={() => setMoveAdmin(null)}
           size="max-w-md"
           footer={<>
-            <button onClick={() => setMoveAdmin(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button onClick={saveMove} disabled={saving || !moveAdmin.hospitalName} className="px-5 py-2 rounded-lg text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60">{saving ? "Saving..." : "Move"}</button>
+            <button onClick={() => setMoveAdmin(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button onClick={saveMove} disabled={saving || !moveAdmin.hospitalName} className="btn-size text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60">{saving ? "Saving..." : "Move"}</button>
           </>}
         >
           <select className={inputClass} value={moveAdmin.hospitalName} onChange={(e) => setMoveAdmin({ ...moveAdmin, hospitalName: e.target.value })}>
@@ -476,8 +476,8 @@ export default function Hospitals() {
           onClose={() => setConfirm(null)}
           size="max-w-md"
           footer={<>
-            <button onClick={() => setConfirm(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button onClick={confirm.action} disabled={saving} className={`px-5 py-2 rounded-lg text-white disabled:opacity-60 ${confirm.danger ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}`}>
+            <button onClick={() => setConfirm(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button onClick={confirm.action} disabled={saving} className={`btn-size text-white disabled:opacity-60 ${confirm.danger ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}`}>
               {saving ? "Working..." : "Confirm"}
             </button>
           </>}

@@ -8,7 +8,8 @@ as comments until the site is fully tested.
     booking_fee()                -> int   appointment booking fee (INR)
     razorpay_keys()              -> (key_id, key_secret)
     mail_config()                -> (address, app_password, "Name <address>")  system mailbox for all emails
-    brevo_api_key()              -> str   when set, emails go through Brevo instead of Gmail SMTP
+    gmail_account()              -> (client_id, client_secret, refresh_token) or None when Gmail is not connected
+    brevo_api_key()              -> str   used when Gmail is not connected
     notification_enabled(type)   -> bool  in-app notifications per type
     email_enabled(kind)          -> bool  optional emails (security emails are always sent)
 """
@@ -56,6 +57,9 @@ def _defaults():
     return {
         "emailAddress": "",          # set on the Settings page
         "emailAppPassword": "",
+        "googleClientId": "",        # Gmail API, connected with a Google sign-in
+        "googleClientSecret": "",
+        "gmailRefreshToken": "",
         "brevoApiKey": "",
         "emailFromName": "EasyTreat Hospital",
         "bookingFee": 100,
@@ -74,7 +78,7 @@ def get_settings(fresh=False):
     stored = settings_collection.find_one({"_id": _DOC_ID}) or {}
     merged = _defaults()
     for key in ("bookingFee", "razorpayKeyId", "razorpayKeySecret", "emailAddress", "emailAppPassword",
-                "brevoApiKey", "emailFromName", "updatedAt", "updatedBy"):
+                "googleClientId", "googleClientSecret", "gmailRefreshToken", "brevoApiKey", "emailFromName", "updatedAt", "updatedBy"):
         if stored.get(key) not in (None, ""):
             merged[key] = stored[key]
     for group in ("notifications", "emails"):
@@ -116,13 +120,20 @@ def mail_sender():
     return (s.get("emailFromName") or "").strip(), s["emailAddress"]
 
 
+def gmail_account(s=None):
+    """(client_id, client_secret, refresh_token) of the connected Gmail account, or None."""
+    s = s or get_settings()
+    account = s["googleClientId"], s["googleClientSecret"], s["gmailRefreshToken"]
+    return account if all(account) else None
+
+
 def brevo_api_key():
     return get_settings()["brevoApiKey"]
 
 
 def mail_configured(s=None):
     s = s or get_settings()
-    return bool(s["emailAddress"] and (s["brevoApiKey"] or s["emailAppPassword"]))
+    return bool(s["emailAddress"] and (gmail_account(s) or s["brevoApiKey"] or s["emailAppPassword"]))
 
 
 def notification_enabled(notification_type):

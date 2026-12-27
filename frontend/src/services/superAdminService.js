@@ -18,6 +18,10 @@
  *   GET    /api/superadmin/settings/                            SuperAdmin
  *   PUT    /api/superadmin/settings/                            SuperAdmin
  *   POST   /api/superadmin/settings/test-razorpay/              SuperAdmin
+ *   POST   /api/superadmin/settings/gmail/                      SuperAdmin  (returns the Google page to open)
+ *   PUT    /api/superadmin/settings/gmail/                      SuperAdmin  (code from Google)
+ *   DELETE /api/superadmin/settings/gmail/                      SuperAdmin
+ *   POST   /api/superadmin/settings/test-email/                 SuperAdmin
  *   GET    /api/superadmin/public-settings/                     public
  *   GET    /api/accounts/set-password/?token=                   public
  *   POST   /api/accounts/set-password/                          public
@@ -64,6 +68,10 @@ export const getSaFinance = (token, { period = "month", hospital = "" } = {}) =>
 export const getSaSettings = (token) => get(token, SUPERADMIN.SETTINGS);
 export const saveSaSettings = (token, data) => put(token, SUPERADMIN.SETTINGS, data);
 export const testRazorpayKeys = (token, data = {}) => post(token, SUPERADMIN.TEST_RAZORPAY, data);
+export const startGmailConnect = (token, redirectUri) => post(token, SUPERADMIN.GMAIL, { redirectUri });
+export const finishGmailConnect = (token, data) => put(token, SUPERADMIN.GMAIL, data);
+export const disconnectGmail = (token) => del(token, SUPERADMIN.GMAIL);
+export const sendTestEmail = (token) => post(token, SUPERADMIN.TEST_EMAIL);
 
 // public (no login)
 export const getPublicSettings = () => handleRequest(() => apiClient.get(SUPERADMIN.PUBLIC_SETTINGS));

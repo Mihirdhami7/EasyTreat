@@ -29,7 +29,7 @@ export default function ContactForm() {
   };
 
   return (
-    <section id="contact" className="aurora scroll-mt-16 py-14">
+    <section id="contact" className="aurora scroll-mt-16 py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_1.7fr] gap-x-10 gap-y-6">
         <Reveal>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-ink dark:text-white">Contact us</h2>

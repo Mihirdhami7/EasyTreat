@@ -8,8 +8,8 @@ const GROUPS = [...new Set(FAQS.map((f) => f.group))];
 export default function HelpSection() {
   const [group, setGroup] = useState(GROUPS[0]);
   return (
-    <section id="help" className="scroll-mt-16 bg-white dark:bg-slate-900 py-16">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_1.7fr] gap-10">
+    <section id="help" className="scroll-mt-16 bg-white dark:bg-slate-900 py-10 sm:py-16">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_1.7fr] gap-8 sm:gap-10">
         <Reveal>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-ink dark:text-white">Good questions</h2>
           <div className="mt-8 flex flex-wrap lg:flex-col lg:items-start gap-2" role="group" aria-label="Topic">

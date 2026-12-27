@@ -70,12 +70,12 @@ const labelClass = "block text-xs font-medium text-gray-600 mb-1";
 
 function StatCard({ icon, label, value, sub }) {
   return (
-    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-2xl shrink-0">{icon}</div>
+    <div className="bg-white rounded-2xl p-3 sm:p-5 border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-4">
+      <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-lg sm:text-2xl shrink-0">{icon}</div>
       <div className="min-w-0">
         <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-        <p className="text-2xl font-bold text-gray-800 leading-tight">{value}</p>
-        {sub && <p className="text-xs text-gray-400 mt-0.5 truncate">{sub}</p>}
+        <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
+        {sub && <p className="text-xs text-gray-400 mt-0.5 sm:truncate">{sub}</p>}
       </div>
     </div>
   );
@@ -431,15 +431,15 @@ const NewRegister = () => {
   };
 
   return (
-    <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800 flex items-center">
+              <h1 className="page-title flex items-center">
                 <FiCalendar className="mr-2 text-green-600" /> Reception
               </h1>
               <p className="text-sm text-gray-500">Register patients, review appointment requests and book visits — {hospitalName}</p>
@@ -448,13 +448,13 @@ const NewRegister = () => {
               <button
                 onClick={fetchAppointments}
                 disabled={isLoadingPending}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm"
+                className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-blue-700 hover:bg-blue-50 shadow-sm"
               >
                 <FiRefreshCw className={isLoadingPending ? "animate-spin" : ""} /> Refresh
               </button>
               <button
                 onClick={handleNewAppointment}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm"
+                className="flex items-center gap-2 btn-size text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 shadow-sm"
               >
                 <FiPlus /> New Appointment
               </button>
@@ -469,21 +469,21 @@ const NewRegister = () => {
           )}
 
           {/* Summary */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-ui">
             <StatCard icon="⏳" label="Pending Requests" value={isLoadingPending ? "…" : pendingAppointments.length} sub="Waiting for approval" />
             <StatCard icon="📅" label="Today" value={isLoadingPending ? "…" : stats.today} sub="Appointments today" />
             <StatCard icon="✅" label="Upcoming" value={isLoadingPending ? "…" : stats.upcoming} sub="Approved appointments" />
             <StatCard icon="🗓️" label="This Month" value={isLoadingPending ? "…" : stats.month} sub="All appointments" />
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             {/* Main column */}
-            <div className="xl:col-span-2 space-y-6">
+            <div className="xl:col-span-2 page-stack">
               {/* Pending requests */}
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <div className="card">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-lg font-semibold text-gray-800">Pending Requests</h2>
+                    <h2 className="section-title">Pending Requests</h2>
                     <p className="text-xs text-gray-500">Approve, reschedule or reject appointment requests</p>
                   </div>
                   <span className="text-xs px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800">{pendingAppointments.length} waiting</span>
@@ -494,27 +494,27 @@ const NewRegister = () => {
                   <p className="text-gray-500 text-center py-8">No appointment requests waiting for approval.</p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="data-table">
                       <thead>
-                        <tr className="text-left text-gray-500 border-b border-gray-200">
-                          <th className="py-2 pr-3 font-medium">Patient</th>
-                          <th className="py-2 pr-3 font-medium">Doctor</th>
-                          <th className="py-2 pr-3 font-medium">Department</th>
-                          <th className="py-2 pr-3 font-medium">Requested</th>
-                          <th className="py-2 font-medium text-right">Action</th>
+                        <tr>
+                          <th>Patient</th>
+                          <th>Doctor</th>
+                          <th>Department</th>
+                          <th>Requested</th>
+                          <th className="text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody>
                         {pendingAppointments.map((appt) => (
-                          <tr key={appt._id} className="border-b border-gray-100 last:border-0">
-                            <td className="py-2.5 pr-3">
+                          <tr key={appt._id}>
+                            <td>
                               <p className="font-medium text-gray-800">{appt.patient?.name || appt.patient?.email}</p>
                               <p className="text-xs text-gray-500">{appt.patient?.email}</p>
                             </td>
-                            <td className="py-2.5 pr-3 text-gray-700">{doctorName(appt.doctor?.name)}</td>
-                            <td className="py-2.5 pr-3 text-gray-700">{appt.department}</td>
-                            <td className="py-2.5 pr-3 text-gray-700 whitespace-nowrap">{appt.appointmentDate} · {appt.requestedTime}</td>
-                            <td className="py-2.5 text-right">
+                            <td className="text-gray-700">{doctorName(appt.doctor?.name)}</td>
+                            <td className="text-gray-700">{appt.department}</td>
+                            <td className="text-gray-700 whitespace-nowrap">{appt.appointmentDate} · {appt.requestedTime}</td>
+                            <td className="text-right">
                               <button
                                 onClick={() => setSelectedPendingAppointment(appt)}
                                 className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100"
@@ -531,14 +531,14 @@ const NewRegister = () => {
               </div>
 
               {/* Find appointment */}
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                <h2 className="text-lg font-semibold text-gray-800">Find Appointment</h2>
+              <div className="card">
+                <h2 className="section-title">Find Appointment</h2>
                 <p className="text-xs text-gray-500 mb-3">Search by patient name, email, doctor or appointment ID</p>
                 <div className="relative">
                   <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     type="text"
-                    placeholder="e.g. mihirdhami745@gmail.com"
+                    placeholder="e.g. patient@example.com"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className={`${inputClass} pl-9`}
@@ -549,26 +549,26 @@ const NewRegister = () => {
                     <p className="text-gray-500 text-center py-6 text-sm">No appointments found.</p>
                   ) : (
                     <div className="overflow-x-auto mt-3 max-h-80 overflow-y-auto">
-                      <table className="w-full text-sm">
+                      <table className="data-table">
                         <thead>
-                          <tr className="text-left text-gray-500 border-b border-gray-200">
-                            <th className="py-2 pr-3 font-medium">Patient</th>
-                            <th className="py-2 pr-3 font-medium">Doctor</th>
-                            <th className="py-2 pr-3 font-medium">Date</th>
-                            <th className="py-2 pr-3 font-medium">Status</th>
-                            <th className="py-2 pr-3 font-medium">Fee</th>
-                            <th className="py-2 font-medium text-right">Details</th>
+                          <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Fee</th>
+                            <th className="text-right">Details</th>
                           </tr>
                         </thead>
                         <tbody>
                           {searchResults.map((appt) => (
-                            <tr key={appt._id} className="border-b border-gray-100 last:border-0">
-                              <td className="py-2 pr-3 text-gray-800">{appt.patient?.name || appt.patient?.email}</td>
-                              <td className="py-2 pr-3 text-gray-700">{doctorName(appt.doctor?.name)}</td>
-                              <td className="py-2 pr-3 text-gray-700 whitespace-nowrap">{apptDate(appt)} {apptTime(appt)}</td>
-                              <td className="py-2 pr-3"><StatusBadge status={appt.status} /></td>
-                              <td className="py-2 pr-3"><FeeBadge appt={appt} /></td>
-                              <td className="py-2 text-right">
+                            <tr key={appt._id}>
+                              <td className="text-gray-800">{appt.patient?.name || appt.patient?.email}</td>
+                              <td className="text-gray-700">{doctorName(appt.doctor?.name)}</td>
+                              <td className="text-gray-700 whitespace-nowrap">{apptDate(appt)} {apptTime(appt)}</td>
+                              <td><StatusBadge status={appt.status} /></td>
+                              <td><FeeBadge appt={appt} /></td>
+                              <td className="text-right">
                                 <button onClick={() => setSelectedAppointment(appt)} className="text-xs font-semibold text-blue-700 hover:underline">
                                   View
                                 </button>
@@ -584,8 +584,8 @@ const NewRegister = () => {
             </div>
 
             {/* Side column: register patient */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 h-fit">
-              <h2 className="text-lg font-semibold text-gray-800 flex items-center"><FiUserPlus className="mr-2 text-blue-600" /> Register New Patient</h2>
+            <div className="card h-fit">
+              <h2 className="section-title flex items-center"><FiUserPlus className="mr-2 text-blue-600" /> Register New Patient</h2>
               <p className="text-xs text-gray-500 mb-4">Walk-in patient registration for {hospitalName}</p>
               <form onSubmit={handlePatientSubmit} className="space-y-3">
                 <div>
@@ -700,14 +700,14 @@ const NewRegister = () => {
                   <button
                     type="button"
                     onClick={() => setApprovalAction("approve")}
-                    className={`py-2 rounded-lg flex items-center justify-center gap-1 border ${approvalAction === "approve" ? "bg-green-50 text-green-700 border-green-400" : "bg-white text-gray-600 border-gray-200"}`}
+                    className={`py-2 rounded-lg flex items-center justify-center gap-1 border  ${approvalAction === "approve" ? "bg-green-50 text-green-700 border-green-400" : "bg-white text-gray-600 border-gray-200"}`}
                   >
                     <FiCheck /> Approve
                   </button>
                   <button
                     type="button"
                     onClick={() => setApprovalAction("reject")}
-                    className={`py-2 rounded-lg flex items-center justify-center gap-1 border ${approvalAction === "reject" ? "bg-red-50 text-red-700 border-red-400" : "bg-white text-gray-600 border-gray-200"}`}
+                    className={`py-2 rounded-lg flex items-center justify-center gap-1 border  ${approvalAction === "reject" ? "bg-red-50 text-red-700 border-red-400" : "bg-white text-gray-600 border-gray-200"}`}
                   >
                     <FiX /> Reject
                   </button>
@@ -754,13 +754,13 @@ const NewRegister = () => {
             <div className="px-6 pb-6">
               <Message {...reviewMsg} />
               <div className="flex justify-end gap-3 mt-4">
-                <button onClick={resetReview} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button onClick={resetReview} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
                 <button
                   onClick={handleApproveAppointment}
                   disabled={loading ||
                     (approvalAction === "approve" && !acceptPatientTime && !adminTimeSlot) ||
                     (approvalAction === "approve" && !acceptPatientDate && !adminDateSlot)}
-                  className={`px-5 py-2 rounded-lg text-white disabled:opacity-60 ${approvalAction === "approve" ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"}`}
+                  className={`btn-size text-white disabled:opacity-60 ${approvalAction === "approve" ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"}`}
                 >
                   {loading ? "Processing..." : approvalAction === "approve" ? "Approve Appointment" : "Reject Appointment"}
                 </button>
@@ -908,11 +908,11 @@ const NewRegister = () => {
             <div className="px-6 pb-6">
               <Message {...newMsg} />
               <div className="flex justify-end gap-3 mt-4">
-                <button onClick={() => setShowNewAppointmentDialog(false)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button onClick={() => setShowNewAppointmentDialog(false)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Cancel</button>
                 <button
                   onClick={handleNewAppointmentSubmit}
                   disabled={loading || !newAppointmentData.patientInfo || !newAppointmentData.department || !newAppointmentData.doctorEmail}
-                  className="px-5 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-60"
+                  className="btn-size text-white bg-green-600 hover:bg-green-700 disabled:opacity-60"
                 >
                   {loading
                     ? newAppointmentData.paymentMode === "online" ? "Waiting for payment..." : "Creating..."

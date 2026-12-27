@@ -349,11 +349,11 @@ function Prescription() {
 
     if (!appointmentData) {
         return (
-            <div className="flex h-screen bg-gradient-to-br from-blue-50 to-green-50 overflow-hidden">
+            <div className="flex h-dvh pt-16 overflow-hidden bg-gradient-to-br from-blue-50 to-green-50">
                 <Slidebar />
-                <div className="flex flex-col flex-1 p-8 overflow-auto mt-16">
-                    <div className="bg-white p-6 rounded-lg shadow-lg text-center">
-                        <h3 className="text-xl font-semibold mb-2 text-gray-700">No appointment selected</h3>
+                <div className="page-body flex flex-col">
+                    <div className="card text-center">
+                        <h3 className="section-title mb-2">No appointment selected</h3>
                         <p className="text-gray-500 mb-4">
                             Open this page from an approved appointment to write a prescription.
                         </p>
@@ -367,10 +367,10 @@ function Prescription() {
     }
 
     return (
-        <div className="flex h-screen bg-gradient-to-br from-blue-50 to-green-50 overflow-hidden">
+        <div className="flex h-dvh pt-16 overflow-hidden bg-gradient-to-br from-blue-50 to-green-50">
             <Slidebar />
-            <div className="flex flex-col flex-1 p-8 overflow-auto mt-16">
-                <h2 className="text-3xl font-bold mb-4 flex items-center text-blue-700">
+            <div className="page-body flex flex-col">
+                <h2 className="page-title mb-4 flex items-center">
                     <FiClipboard className="mr-2 text-green-600" /> Prescription for {patient.patientName}
                 </h2>
 
@@ -393,9 +393,9 @@ function Prescription() {
                 )}
 
                 {/* Patient Information */}
-                <div className="bg-white p-6 rounded-lg shadow-lg mb-6 border-l-4 border-blue-500">
-                    <h3 className="text-xl font-semibold mb-4 text-blue-700">Patient Information</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="card mb-6">
+                    <h3 className="section-title mb-4">Patient Information</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-ui">
                         <p className="text-gray-700"><strong className="text-blue-600">Name:</strong> {patient.patientName}</p>
                         <p className="text-gray-700"><strong className="text-blue-600">Age:</strong> {patient.patientAge}</p>
                         <p className="text-gray-700"><strong className="text-blue-600">Gender:</strong> {patient.patientGender}</p>
@@ -407,9 +407,9 @@ function Prescription() {
                 </div>
 
                 {/* Patient Vitals */}
-                <div className="bg-white p-6 rounded-lg shadow-lg mb-6 border-l-4 border-green-500">
-                    <h3 className="text-xl font-semibold mb-4 text-blue-700">Patient Vitals</h3>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="card mb-6">
+                    <h3 className="section-title mb-4">Patient Vitals</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-ui">
                         {Object.entries(vitals).map(([key, value]) => (
                             <div key={key} className="bg-gradient-to-r from-blue-50 to-green-50 p-3 rounded-lg">
                                 <label className="text-gray-600 block mb-1 capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</label>
@@ -427,9 +427,9 @@ function Prescription() {
                 </div>
 
                 {/* Reports Section */}
-                <div className="bg-white p-6 rounded-lg shadow-lg mb-6 border-l-4 border-indigo-500">
-                    <h3 className="text-xl font-semibold mb-4 text-blue-700">Department & Reports</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="card mb-6">
+                    <h3 className="section-title mb-4">Department & Reports</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
                         <div>
                             <label className="text-gray-600 block mb-2">Department:</label>
                             <input
@@ -468,7 +468,7 @@ function Prescription() {
                     {reportType === "blood_test" && (
                         <div className="bg-gradient-to-r from-blue-50 to-green-50 p-4 rounded-lg mt-4">
                             <h4 className="font-medium mb-2">Enter Report Values:</h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-ui">
                                 {Object.entries(reportValues).map(([key, value]) => (
                                     <div key={key} className="flex flex-col space-y-1">
                                         <label className="text-gray-700 capitalize">
@@ -490,10 +490,10 @@ function Prescription() {
                 </div>
 
                 {/* Medicine Selection */}
-                <div className="bg-white p-6 rounded-lg shadow-lg mb-6 border-l-4 border-blue-500">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="text-xl font-semibold text-blue-700">Medicines</h3>
-                        <div className="flex flex-col relative w-64">
+                <div className="card mb-6">
+                    <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+                        <h3 className="section-title">Medicines</h3>
+                        <div className="flex flex-col relative w-full sm:w-64">
                             <div className="flex space-x-2">
                                 <input
                                     type="text"
@@ -505,7 +505,7 @@ function Prescription() {
                                 <button
                                     onClick={() => setShowAddDialog(true)}
                                     title="Add medicine"
-                                    className="px-4 py-2 bg-gradient-to-r from-blue-500 to-green-500 text-white rounded-lg hover:from-blue-600 hover:to-green-600"
+                                    className="btn-size bg-gradient-to-r from-blue-500 to-green-500 text-white hover:from-blue-600 hover:to-green-600"
                                 >
                                     <FiPlus className="w-5 h-5" />
                                 </button>
@@ -578,7 +578,7 @@ function Prescription() {
                                         <MdDelete size={20} />
                                     </button>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-5 gap-ui">
                                     <div>
                                         <label className="text-gray-600 text-sm block mb-1">Dosage</label>
                                         <input
@@ -639,7 +639,7 @@ function Prescription() {
                 </div>
 
                 {/* Doctor Suggestions */}
-                <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
+                <div className="card mb-6">
                     <h3 className="text-xl font-semibold mb-4">Doctor Suggestions</h3>
                     
                     {commonSuggestions.length > 0 && (
@@ -668,13 +668,13 @@ function Prescription() {
                 </div>
 
                 {/* Summary Section */}
-                <div className="bg-white p-6 rounded-lg shadow-lg mb-6">
-                    <h3 className="text-xl font-semibold mb-6 text-blue-700">Summary</h3>
+                <div className="card mb-6">
+                    <h3 className="section-title mb-6">Summary</h3>
                     
                     {/* Patient Information Summary - Fixed: using patient instead of appointment */}
                     <div className="mb-6">
                         <h4 className="font-medium text-blue-600 mb-3 border-b pb-2">Patient Information</h4>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-ui">
                             <p><span className="font-medium">Name:</span> {patient.patientName}</p>
                             <p><span className="font-medium">Age:</span> {patient.patientAge}</p>
                             <p><span className="font-medium">Gender:</span> {patient.patientGender}</p>
@@ -688,7 +688,7 @@ function Prescription() {
                     {/* Vitals Summary */}
                     <div className="mb-6">
                         <h4 className="font-medium text-blue-600 mb-3 border-b pb-2">Vital Signs</h4>
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-ui">
                             {Object.entries(vitals).map(([key, value]) => (
                                 <p key={key}>
                                     <span className="font-medium capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}:</span>
@@ -709,7 +709,7 @@ function Prescription() {
                             )}
 
                             {reportType === "blood_test" && (
-                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-2">
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-ui mt-2">
                                     {Object.entries(reportValues).map(([key, value]) => (
                                         <p key={key}>
                                             <span className="font-medium capitalize">
@@ -728,24 +728,24 @@ function Prescription() {
                         <h4 className="font-medium text-blue-600 mb-3 border-b pb-2">Prescribed Medicines</h4>
                         {selectedMedicines.length > 0 ? (
                             <div className="overflow-x-auto">
-                                <table className="w-full border rounded-lg">
+                                <table className="data-table">
                                     <thead className="bg-gray-50">
                                         <tr>
-                                            <th className="p-2 text-left">Medicine</th>
-                                            <th className="p-2 text-center">Dosage</th>
-                                            <th className="p-2 text-center">Duration</th>
-                                            <th className="p-2 text-center">Qty</th>
-                                            <th className="p-2 text-center">Amount</th>
+                                            <th>Medicine</th>
+                                            <th className="text-center">Dosage</th>
+                                            <th className="text-center">Duration</th>
+                                            <th className="text-center">Qty</th>
+                                            <th className="text-center">Amount</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {selectedMedicines.map((med, i) => (
                                             <tr key={i} className="border-t">
-                                                <td className="p-2">{med.name}</td>
-                                                <td className="p-2 text-center">{med.dosage} · {med.frequency}</td>
-                                                <td className="p-2 text-center">{med.duration}</td>
-                                                <td className="p-2 text-center">{med.quantity}</td>
-                                                <td className="p-2 text-center">₹{((Number(med.quantity) || 0) * (Number(med.price) || 0)).toFixed(2)}</td>
+                                                <td>{med.name}</td>
+                                                <td className="text-center">{med.dosage} · {med.frequency}</td>
+                                                <td className="text-center">{med.duration}</td>
+                                                <td className="text-center">{med.quantity}</td>
+                                                <td className="text-center">₹{((Number(med.quantity) || 0) * (Number(med.price) || 0)).toFixed(2)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -777,14 +777,14 @@ function Prescription() {
                                 </span>
                                 <button
                                     onClick={resendEmail}
-                                    className="px-5 py-3 rounded-lg border border-blue-300 text-blue-700 hover:bg-blue-50 flex items-center"
+                                    className="btn-size border border-blue-300 text-blue-700 hover:bg-blue-50 flex items-center"
                                 >
                                     <FiClipboard className="mr-2" />
                                     Resend email
                                 </button>
                                 <button
                                     onClick={() => navigate("/doctor/appointments")}
-                                    className="bg-gradient-to-r from-blue-500 to-green-500 text-white px-6 py-3 rounded-lg shadow-lg hover:from-blue-600 hover:to-green-600"
+                                    className="bg-gradient-to-r from-blue-500 to-green-500 text-white btn-size shadow-lg hover:from-blue-600 hover:to-green-600"
                                 >
                                     Back to appointments
                                 </button>
@@ -793,7 +793,7 @@ function Prescription() {
                             <button
                                 onClick={savePrescription}
                                 disabled={loading}
-                                className="bg-gradient-to-r from-blue-500 to-green-500 text-white px-6 py-3 rounded-lg shadow-lg hover:from-blue-600 hover:to-green-600 flex items-center disabled:opacity-50"
+                                className="bg-gradient-to-r from-blue-500 to-green-500 text-white btn-size shadow-lg hover:from-blue-600 hover:to-green-600 flex items-center disabled:opacity-50"
                             >
                                 <FiClipboard className="mr-2" />
                                 {loading ? "Saving..." : "Save Prescription & Email PDF"}

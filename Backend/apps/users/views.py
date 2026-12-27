@@ -26,6 +26,14 @@ from apps.accounts.serializers import UserProfileSerializer
 logger = logging.getLogger(__name__)
 
 
+def add_photos(doctors):
+    """Add each doctor's uploaded profile photo. Only for logged-in users: the file path contains the email."""
+    ids = [d["user_id"] for d in doctors if d.get("user_id")]
+    photos = {u["_id"]: u["photo"] for u in users_collection.find({"_id": {"$in": ids}}, {"photo": 1}) if u.get("photo")}
+    for d in doctors:
+        d["photo"] = photos.get(d.get("user_id")) or d.get("photo")
+
+
 class DoctorListAPIView(APIView):
     """
     GET  /api/users/doctors/<hospital_name>/ - List doctors by hospital
@@ -62,6 +70,8 @@ class DoctorListAPIView(APIView):
                 query["isApproved"] = True
             
             doctors = list(staff_collection.find(query, HIDDEN_FIELDS if is_authenticated else PUBLIC_DOCTOR_FIELDS))
+            if is_authenticated:
+                add_photos(doctors)
             for doctor in doctors:
                 doctor["_id"] = str(doctor["_id"])
                 if "user_id" in doctor:
@@ -484,6 +494,8 @@ class DoctorByDepartmentAPIView(APIView):
                 query["isApproved"] = True
             
             doctors = list(staff_collection.find(query, HIDDEN_FIELDS if is_authenticated else PUBLIC_DOCTOR_FIELDS))
+            if is_authenticated:
+                add_photos(doctors)
             for doctor in doctors:
                 doctor["_id"] = str(doctor["_id"])
                 if "user_id" in doctor:

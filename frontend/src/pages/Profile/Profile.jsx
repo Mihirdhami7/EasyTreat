@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { FiUser, FiMail, FiPhone, FiCalendar, FiMapPin, FiEdit, FiSave, FiX, FiFileText, FiPackage, FiCheck, FiCamera } from "react-icons/fi";
 import { MdOutlineSchool, MdOutlineMedicalServices, MdOutlineApartment, MdOutlineBadge } from "react-icons/md";
 import Slidebar from "../../components/Sidebar";
+import { DEFAULT_AVATAR } from "../../constants/images";
 import { getUserProfile, updateUserProfile } from "../../services/authService";
 import { getMyPrescriptions, getMyAppointments } from "../../services/appointmentsService";
 import { mediaUrl, pickList } from "../../services/apiClient";
@@ -11,7 +12,6 @@ import { doctorName } from "../../utils/format";
 import PrescriptionActions from "../../components/patient/PrescriptionActions";
 import DateField from "../../components/ui/DateField";
 
-const DEFAULT_AVATAR = "/images/avatar-icon.png";
 
 // Fields UserProfileSerializer accepts for update, per role.
 const EDITABLE_FIELDS = {
@@ -21,8 +21,8 @@ const EDITABLE_FIELDS = {
     supplier: ["companyName", "companyStartingDate"],
 };
 
-const card = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
-const sectionTitle = "text-lg font-semibold text-gray-800 mb-4";
+const card = "card";
+const sectionTitle = "section-title mb-4";
 const inputClass = "mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500";
 
 const formatDate = (value) => {
@@ -60,9 +60,9 @@ Field.propTypes = {
 /** Same frame as the other portal pages, so loading / error states keep the sidebar. */
 function PageFrame({ children }) {
     return (
-        <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+        <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
             <Slidebar activeTab="profile" />
-            <div className="flex-1 p-6 overflow-y-auto">{children}</div>
+            <div className="page-body">{children}</div>
         </div>
     );
 }
@@ -247,14 +247,14 @@ function Profile() {
 
     return (
         <PageFrame>
-            <div className="space-y-6">
+            <div className="page-stack">
                 {/* Header card */}
-                <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center gap-6">
-                    <div className="relative shrink-0 self-start md:self-center">
+                <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-4 sm:p-6 text-white shadow-sm flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6">
+                    <div className="relative shrink-0 self-center">
                         <img
                             src={photoSrc}
                             alt={userData.name || "User"}
-                            className="w-28 h-28 rounded-full object-cover border-4 border-white/70 bg-white"
+                            className="w-20 h-20 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-white/70 bg-white"
                             onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = DEFAULT_AVATAR;
@@ -268,7 +268,7 @@ function Profile() {
                         )}
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h1 className="text-2xl font-bold">{userData.name || "No Name"}</h1>
+                        <h1 className="banner-title">{userData.name || "No Name"}</h1>
                         <div className="flex flex-wrap items-center gap-2 mt-2 text-sm">
                             <span className="px-3 py-0.5 rounded-full bg-white/25 capitalize">{roleLabel}</span>
                             {userData.hospitalName && (
@@ -280,11 +280,11 @@ function Profile() {
                         </div>
                         <p className="text-sm text-white/85 mt-2 break-all">{userData.email}</p>
                     </div>
-                    <div className="flex gap-2 shrink-0">
+                    <div className="flex gap-2 shrink-0 w-full sm:w-auto">
                         {!isEditing ? (
                             <button
                                 onClick={() => setIsEditing(true)}
-                                className="flex items-center bg-white text-blue-700 px-4 py-2 rounded-xl font-medium shadow-sm hover:bg-blue-50 transition"
+                                className="flex items-center bg-white text-blue-700 btn-size font-medium shadow-sm hover:bg-blue-50 transition"
                             >
                                 <FiEdit className="mr-2" /> Edit Profile
                             </button>
@@ -293,13 +293,13 @@ function Profile() {
                                 <button
                                     onClick={handleSaveChanges}
                                     disabled={saving}
-                                    className="flex items-center bg-white text-green-700 px-4 py-2 rounded-xl font-medium shadow-sm hover:bg-green-50 transition disabled:opacity-60"
+                                    className="flex items-center bg-white text-green-700 btn-size font-medium shadow-sm hover:bg-green-50 transition disabled:opacity-60"
                                 >
                                     <FiSave className="mr-2" /> {saving ? "Saving..." : "Save"}
                                 </button>
                                 <button
                                     onClick={cancelEdit}
-                                    className="flex items-center bg-white/20 text-white px-4 py-2 rounded-xl font-medium hover:bg-white/30 transition"
+                                    className="flex items-center bg-white/20 text-white btn-size font-medium hover:bg-white/30 transition"
                                 >
                                     <FiX className="mr-2" /> Cancel
                                 </button>
@@ -319,11 +319,11 @@ function Profile() {
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-ui">
                     {/* Personal information */}
                     <div className={`${card} lg:col-span-2`}>
                         <h2 className={sectionTitle}>Personal Information</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
                             <Field
                                 icon={FiUser}
                                 label="Full Name"
@@ -392,7 +392,7 @@ function Profile() {
                 {isDoctor && (
                     <div className={card}>
                         <h2 className={sectionTitle}>Professional Information</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
                             <Field
                                 icon={MdOutlineSchool}
                                 label="Qualification"
@@ -430,7 +430,7 @@ function Profile() {
                 {isSupplier && (
                     <div className={card}>
                         <h2 className={sectionTitle}>Company Information</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-ui">
                             <Field
                                 icon={FiPackage}
                                 label="Company Name"
@@ -463,7 +463,7 @@ function Profile() {
 
                 {/* Patient: medical history + payment history */}
                 {isPatient && (
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-ui">
                         <div className={card}>
                             <h2 className={sectionTitle}>Medical History</h2>
                             {historyError && <p className="text-sm text-red-700 mb-3">{historyError}</p>}
@@ -492,7 +492,7 @@ function Profile() {
 
                         <div className={card}>
                             <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-lg font-semibold text-gray-800">Payment History</h2>
+                                <h2 className="section-title">Payment History</h2>
                                 <span className="text-sm text-gray-500">
                                     Total paid: <span className="font-semibold text-green-700">₹{totalPaid.toLocaleString("en-IN")}</span>
                                 </span>
@@ -501,25 +501,25 @@ function Profile() {
                                 <p className="text-sm text-gray-500">No payments yet.</p>
                             ) : (
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-sm">
+                                    <table className="data-table">
                                         <thead>
-                                            <tr className="text-left text-gray-500 border-b border-gray-100">
-                                                <th className="py-2 pr-3 font-medium">Date</th>
-                                                <th className="py-2 pr-3 font-medium">For</th>
-                                                <th className="py-2 pr-3 font-medium">Amount</th>
-                                                <th className="py-2 font-medium">Status</th>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>For</th>
+                                                <th>Amount</th>
+                                                <th>Status</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {payments.map((p) => (
-                                                <tr key={p.key} className="border-b border-gray-100 last:border-0">
-                                                    <td className="py-2 pr-3 text-gray-600 whitespace-nowrap">{formatDate(p.date)}</td>
-                                                    <td className="py-2 pr-3 text-gray-800">
+                                                <tr key={p.key}>
+                                                    <td className="text-gray-600 whitespace-nowrap">{formatDate(p.date)}</td>
+                                                    <td className="text-gray-800">
                                                         {doctorName(p.doctor)} · {p.department}
                                                         <span className="block text-xs text-gray-400">Appointment {p.appointmentDate}</span>
                                                     </td>
-                                                    <td className="py-2 pr-3 font-semibold text-gray-800">₹{p.amount.toLocaleString("en-IN")}</td>
-                                                    <td className="py-2">
+                                                    <td className="font-semibold text-gray-800">₹{p.amount.toLocaleString("en-IN")}</td>
+                                                    <td>
                                                         <span className="px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 capitalize">
                                                             {p.status === "completed" ? "Paid" : p.status}
                                                         </span>

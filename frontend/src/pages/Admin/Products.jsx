@@ -340,18 +340,18 @@ const Products = () => {
     <div className={PAGE_FRAME}>
       <Slidebar activeTab="product" />
 
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">Inventory & Purchasing</h1>
+              <h1 className="page-title">Inventory & Purchasing</h1>
               <p className="text-sm text-gray-500">Add products to the cart — one order goes to each supplier, and you pay each order once after it is delivered</p>
             </div>
             <button
               onClick={loadAll}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-blue-700 rounded-xl hover:bg-blue-50 shadow-sm"
+              className="flex items-center gap-2 btn-size bg-white border border-gray-200 text-blue-700 hover:bg-blue-50 shadow-sm"
             >
               <FiRefreshCw className={loading ? "animate-spin" : ""} /> Refresh
             </button>
@@ -371,7 +371,7 @@ const Products = () => {
           )}
 
           {/* Summary */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-ui">
             <StatCard icon="📦" label="Products" value={v(products.length)} sub={`${suppliers.length} suppliers`} onClick={() => { setTab("inventory"); setStockFilter("all"); }} />
             <StatCard icon="⚠️" label="Low / Out of Stock" value={v(stats.low)} sub={`Under ${LOW_STOCK} strips`} onClick={() => { setTab("inventory"); setStockFilter("low"); }} />
             <StatCard icon="📤" label="Sent to Suppliers" value={v(stats.requested)} sub="Waiting for delivery" onClick={() => { setTab("orders"); setOrderFilter("requested"); }} />
@@ -380,14 +380,14 @@ const Products = () => {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 border-b border-gray-200">
+          <div className="no-scrollbar flex gap-1 border-b border-gray-200 overflow-x-auto overflow-y-hidden">
             {TABS.map((t) => {
               const badge = t.key === "orders" ? stats.processing : t.key === "new" ? newProducts.length : cartCount;
               return (
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px flex items-center gap-2 ${tab === t.key ? "border-blue-600 text-blue-700" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+                  className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 text-sm font-medium border-b-2 -mb-px flex items-center gap-2  ${tab === t.key ? "border-blue-600 text-blue-700" : "border-transparent text-gray-500 hover:text-gray-700"}`}
                 >
                   {t.label}
                   {badge > 0 && <span className="text-xs px-1.5 rounded-full bg-blue-100 text-blue-700">{badge}</span>}
@@ -398,7 +398,7 @@ const Products = () => {
 
           {/* ---------------- Inventory + cart ---------------- */}
           {tab === "inventory" && (
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui items-start">
               <Card
                 className="xl:col-span-2"
                 title="Hospital inventory"
@@ -429,15 +429,15 @@ const Products = () => {
                   <Empty text={loading ? "Loading products…" : "No products found."} />
                 ) : (
                   <div className="overflow-x-auto max-h-[34rem] overflow-y-auto">
-                    <table className="w-full text-sm">
+                    <table className="data-table">
                       <thead className="sticky top-0 bg-white">
-                        <tr className="text-left text-gray-500 border-b border-gray-200">
-                          <th className="py-2 pr-3 font-medium">Product</th>
-                          <th className="py-2 pr-3 font-medium">Supplier</th>
-                          <th className="py-2 pr-3 font-medium">Price</th>
-                          <th className="py-2 pr-3 font-medium">Stock</th>
-                          <th className="py-2 pr-3 font-medium">On order</th>
-                          <th className="py-2 font-medium text-right">Cart</th>
+                        <tr>
+                          <th>Product</th>
+                          <th>Supplier</th>
+                          <th>Price</th>
+                          <th>Stock</th>
+                          <th>On order</th>
+                          <th className="text-right">Cart</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -445,18 +445,18 @@ const Products = () => {
                           const id = getId(p);
                           const inCart = cart[id] !== undefined;
                           return (
-                            <tr key={id} className="border-b border-gray-100 last:border-0">
-                              <td className="py-2.5 pr-3">
+                            <tr key={id}>
+                              <td>
                                 <p className="font-medium text-gray-800">{p.product_name}</p>
                                 <p className="text-xs text-gray-500">{p.product_type}{p.department ? ` · ${p.department}` : ""}</p>
                               </td>
-                              <td className="py-2.5 pr-3 text-gray-700">{p.supplier_company}</td>
-                              <td className="py-2.5 pr-3 text-gray-700">₹{p.price_per_strip}</td>
-                              <td className="py-2.5 pr-3">
+                              <td className="text-gray-700">{p.supplier_company}</td>
+                              <td className="text-gray-700">₹{p.price_per_strip}</td>
+                              <td>
                                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${stockBadge(p.stock)}`}>{p.stock ?? 0}</span>
                               </td>
-                              <td className="py-2.5 pr-3 text-xs text-gray-500">{onOrder[id] ? `${onOrder[id]} strips` : "—"}</td>
-                              <td className="py-2.5 text-right">
+                              <td className="text-xs text-gray-500">{onOrder[id] ? `${onOrder[id]} strips` : "—"}</td>
+                              <td className="text-right">
                                 {inCart ? (
                                   <button onClick={() => removeFromCart(id)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-green-50 text-green-700 hover:bg-green-100 inline-flex items-center gap-1">
                                     <FiCheck /> In cart
@@ -464,7 +464,7 @@ const Products = () => {
                                 ) : (
                                   <button
                                     onClick={() => addToCart(p)}
-                                    className={`text-xs font-semibold px-3 py-1.5 rounded-lg inline-flex items-center gap-1 ${stockLabel(p.stock) === "In Stock" ? "bg-blue-50 text-blue-700 hover:bg-blue-100" : "bg-yellow-100 text-yellow-800 hover:bg-yellow-200"}`}
+                                    className={`text-xs font-semibold px-3 py-1.5 rounded-lg inline-flex items-center gap-1  ${stockLabel(p.stock) === "In Stock" ? "bg-blue-50 text-blue-700 hover:bg-blue-100" : "bg-yellow-100 text-yellow-800 hover:bg-yellow-200"}`}
                                   >
                                     <FiPlus /> {stockLabel(p.stock) === "In Stock" ? "Add" : "Restock"}
                                   </button>
@@ -491,7 +491,7 @@ const Products = () => {
                     {cartGroups.map((g) => (
                       <div key={g.supplier} className="rounded-xl border border-gray-100 p-3">
                         <div className="flex justify-between items-center mb-2">
-                          <p className="text-sm font-semibold text-gray-800">🚚 {g.supplier}</p>
+                          <p className="section-title">🚚 {g.supplier}</p>
                           <p className="text-xs text-gray-500">1 order · {money(g.total)}</p>
                         </div>
                         <div className="space-y-2">
@@ -518,9 +518,9 @@ const Products = () => {
                     <p className="text-xs text-gray-400">Final amount is what the supplier delivers. You pay after delivery.</p>
                     {cartError && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{cartError}</div>}
                     <div className="flex gap-2">
-                      <button onClick={() => setCart({})} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm">Clear</button>
+                      <button onClick={() => setCart({})} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Clear</button>
                       <button onClick={placeOrders} disabled={placing}
-                        className="flex-1 px-4 py-2 rounded-lg text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 disabled:opacity-60 text-sm font-medium">
+                        className="flex-1 btn-size text-white bg-gradient-to-r from-blue-500 to-green-500 hover:opacity-90 disabled:opacity-60 font-medium">
                         {placing ? "Sending..." : `Send ${cartGroups.length} order${cartGroups.length === 1 ? "" : "s"}`}
                       </button>
                     </div>
@@ -544,7 +544,7 @@ const Products = () => {
                   <div className="flex flex-wrap bg-gray-100 rounded-lg p-0.5">
                     {ORDER_FILTERS.map((s) => (
                       <button key={s} onClick={() => setOrderFilter(s)}
-                        className={`px-2.5 py-1 text-xs rounded-md ${orderFilter === s ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}>
+                        className={`px-2.5 py-1 text-xs rounded-md  ${orderFilter === s ? "bg-white shadow-sm text-blue-700 font-semibold" : "text-gray-500"}`}>
                         {s === "all" ? "All" : ADMIN_STATUS_LABELS[s]}
                       </button>
                     ))}
@@ -556,16 +556,16 @@ const Products = () => {
                 <Empty text={loading ? "Loading orders…" : "No purchase orders found."} />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="data-table">
                     <thead>
-                      <tr className="text-left text-gray-500 border-b border-gray-200">
-                        <th className="py-2 pr-3 font-medium">Order</th>
-                        <th className="py-2 pr-3 font-medium">Supplier</th>
-                        <th className="py-2 pr-3 font-medium">Products</th>
-                        <th className="py-2 pr-3 font-medium">Strips</th>
-                        <th className="py-2 pr-3 font-medium">Amount</th>
-                        <th className="py-2 pr-3 font-medium">Status</th>
-                        <th className="py-2 font-medium text-right">Action</th>
+                      <tr>
+                        <th>Order</th>
+                        <th>Supplier</th>
+                        <th>Products</th>
+                        <th>Strips</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th className="text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -574,25 +574,25 @@ const Products = () => {
                         const open = expanded === id;
                         return (
                           <Fragment key={id}>
-                            <tr className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer" onClick={() => setExpanded(open ? null : id)}>
-                              <td className="py-2.5 pr-3">
+                            <tr className="hover:bg-gray-50 cursor-pointer" onClick={() => setExpanded(open ? null : id)}>
+                              <td>
                                 <p className="font-medium text-gray-800 flex items-center gap-1">{open ? <FiChevronDown /> : <FiChevronRight />}{o.orderNumber}</p>
                                 <p className="text-xs text-gray-500 pl-5">{formatDate(o.order_date)}</p>
                               </td>
-                              <td className="py-2.5 pr-3 text-gray-700">{o.supplier_company}</td>
-                              <td className="py-2.5 pr-3 text-gray-700">
+                              <td className="text-gray-700">{o.supplier_company}</td>
+                              <td className="text-gray-700">
                                 {orderTitle(o)}
                                 <p className="text-xs text-gray-400">{o.item_count} product{o.item_count === 1 ? "" : "s"}</p>
                               </td>
-                              <td className="py-2.5 pr-3 text-gray-700">{orderQty(o)}</td>
-                              <td className="py-2.5 pr-3 font-medium text-gray-800">
+                              <td className="text-gray-700">{orderQty(o)}</td>
+                              <td className="font-medium text-gray-800">
                                 {money(orderAmount(o))}
                                 {o.status === "requested" && <p className="text-xs text-gray-400 font-normal">estimate</p>}
                               </td>
-                              <td className="py-2.5 pr-3">
+                              <td>
                                 <OrderStatus status={o.status} />
                               </td>
-                              <td className="py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                              <td className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                                 {o.status === "processing" && (
                                   <button onClick={() => payOrder(o)} disabled={payingId === id}
                                     className="text-xs font-semibold px-3 py-1.5 rounded-lg text-white bg-green-600 hover:bg-green-700 disabled:opacity-60">
@@ -609,28 +609,28 @@ const Products = () => {
                               </td>
                             </tr>
                             {open && (
-                              <tr className="border-b border-gray-100 bg-gray-50/60">
+                              <tr className="bg-gray-50/60">
                                 <td colSpan={7} className="px-4 py-3">
-                                  <table className="w-full text-xs">
+                                  <table className="data-table">
                                     <thead>
-                                      <tr className="text-left text-gray-500">
-                                        <th className="py-1 pr-3 font-medium">Product</th>
-                                        <th className="py-1 pr-3 font-medium">Ordered</th>
-                                        <th className="py-1 pr-3 font-medium">Delivered</th>
-                                        <th className="py-1 pr-3 font-medium">Price / strip</th>
-                                        <th className="py-1 pr-3 font-medium">Expiry</th>
-                                        <th className="py-1 font-medium text-right">Line total</th>
+                                      <tr>
+                                        <th>Product</th>
+                                        <th>Ordered</th>
+                                        <th>Delivered</th>
+                                        <th>Price / strip</th>
+                                        <th>Expiry</th>
+                                        <th className="text-right">Line total</th>
                                       </tr>
                                     </thead>
                                     <tbody>
                                       {o.items.map((i) => (
                                         <tr key={i.product_id}>
-                                          <td className="py-1 pr-3 text-gray-800">{i.product_name}</td>
-                                          <td className="py-1 pr-3">{i.quantity_ordered}</td>
-                                          <td className="py-1 pr-3">{["processing", "completed"].includes(o.status) ? i.quantity_fulfilled : "—"}</td>
-                                          <td className="py-1 pr-3">₹{i.price_per_strip}</td>
-                                          <td className="py-1 pr-3">{i.expiry_date ? formatDate(i.expiry_date) : "—"}</td>
-                                          <td className="py-1 text-right">{money((o.status === "requested" || o.status === "cancelled" ? i.quantity_ordered : i.quantity_fulfilled) * i.price_per_strip)}</td>
+                                          <td className="text-gray-800">{i.product_name}</td>
+                                          <td>{i.quantity_ordered}</td>
+                                          <td>{["processing", "completed"].includes(o.status) ? i.quantity_fulfilled : "—"}</td>
+                                          <td>₹{i.price_per_strip}</td>
+                                          <td>{i.expiry_date ? formatDate(i.expiry_date) : "—"}</td>
+                                          <td className="text-right">{money((o.status === "requested" || o.status === "cancelled" ? i.quantity_ordered : i.quantity_fulfilled) * i.price_per_strip)}</td>
                                         </tr>
                                       ))}
                                     </tbody>
@@ -661,29 +661,29 @@ const Products = () => {
                 <Empty text={loading ? "Loading…" : "No products waiting for approval."} />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="data-table">
                     <thead>
-                      <tr className="text-left text-gray-500 border-b border-gray-200">
-                        <th className="py-2 pr-3 font-medium">Product</th>
-                        <th className="py-2 pr-3 font-medium">Supplier</th>
-                        <th className="py-2 pr-3 font-medium">Department</th>
-                        <th className="py-2 pr-3 font-medium">Price / strip</th>
-                        <th className="py-2 pr-3 font-medium">Stock</th>
-                        <th className="py-2 font-medium text-right">Review</th>
+                      <tr>
+                        <th>Product</th>
+                        <th>Supplier</th>
+                        <th>Department</th>
+                        <th>Price / strip</th>
+                        <th>Stock</th>
+                        <th className="text-right">Review</th>
                       </tr>
                     </thead>
                     <tbody>
                       {newProducts.map((p) => (
                         <tr key={getId(p)} onClick={() => openReview(p)} className="border-b border-gray-100 last:border-0 hover:bg-gray-50 cursor-pointer">
-                          <td className="py-2.5 pr-3">
+                          <td>
                             <p className="font-medium text-gray-800">{p.product_name}</p>
                             <p className="text-xs text-gray-500">{p.product_type}</p>
                           </td>
-                          <td className="py-2.5 pr-3 text-gray-700">{p.supplier_company}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{p.department || "General"}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">₹{p.price_per_strip}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{p.stock}</td>
-                          <td className="py-2.5 text-right whitespace-nowrap">
+                          <td className="text-gray-700">{p.supplier_company}</td>
+                          <td className="text-gray-700">{p.department || "General"}</td>
+                          <td className="text-gray-700">₹{p.price_per_strip}</td>
+                          <td className="text-gray-700">{p.stock}</td>
+                          <td className="text-right whitespace-nowrap">
                             <button onClick={(e) => { e.stopPropagation(); openReview(p); }}
                               className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">
                               View
@@ -710,21 +710,21 @@ const Products = () => {
           footer={confirmReject ? (
             <>
               <span className="mr-auto text-sm text-red-700 self-center">Reject and remove this product?</span>
-              <button onClick={() => setConfirmReject(false)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Back</button>
+              <button onClick={() => setConfirmReject(false)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Back</button>
               <button onClick={() => handleApproveProduct(getId(reviewProduct), "rejected")} disabled={!!deciding}
-                className="px-4 py-2 rounded-lg text-white bg-red-600 hover:bg-red-700 disabled:opacity-60">
+                className="btn-size text-white bg-red-600 hover:bg-red-700 disabled:opacity-60">
                 {deciding === "rejected" ? "Rejecting..." : "Yes, reject"}
               </button>
             </>
           ) : (
             <>
-              <button onClick={() => setReviewProduct(null)} className="mr-auto px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Close</button>
+              <button onClick={() => setReviewProduct(null)} className="mr-auto btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Close</button>
               <button onClick={() => setConfirmReject(true)} disabled={!!deciding}
-                className="px-4 py-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-medium disabled:opacity-60">
+                className="btn-size bg-red-50 text-red-700 hover:bg-red-100 font-medium disabled:opacity-60">
                 Reject
               </button>
               <button onClick={() => handleApproveProduct(getId(reviewProduct), "approved")} disabled={!!deciding}
-                className="px-4 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 font-medium disabled:opacity-60 inline-flex items-center gap-2">
+                className="btn-size text-white bg-green-600 hover:bg-green-700 font-medium disabled:opacity-60 inline-flex items-center gap-2">
                 <FiCheck /> {deciding === "approved" ? "Approving..." : "Approve"}
               </button>
             </>
@@ -776,8 +776,8 @@ const Products = () => {
           size="max-w-md"
           footer={
             <>
-              <button onClick={() => setCancelTarget(null)} className="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">Keep order</button>
-              <button onClick={confirmCancel} className="px-5 py-2 rounded-lg text-white bg-red-600 hover:bg-red-700">Cancel order</button>
+              <button onClick={() => setCancelTarget(null)} className="btn-size border border-gray-300 text-gray-700 hover:bg-gray-50">Keep order</button>
+              <button onClick={confirmCancel} className="btn-size text-white bg-red-600 hover:bg-red-700">Cancel order</button>
             </>
           }
         >

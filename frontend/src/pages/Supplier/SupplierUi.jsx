@@ -8,13 +8,13 @@ export function StatCard({ icon, label, value, sub, onClick, active = false }) {
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className={`text-left bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 enabled:hover:shadow-md enabled:hover:border-blue-200 transition ${active ? "border-blue-400 ring-2 ring-blue-100" : "border-gray-100"}`}
+      className={`text-left bg-white rounded-2xl p-3 sm:p-5 border shadow-sm flex items-center gap-2.5 sm:gap-4 enabled:hover:shadow-md enabled:hover:border-blue-200 transition  ${active ? "border-blue-400 ring-2 ring-blue-100" : "border-gray-100"}`}
     >
-      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-2xl shrink-0">{icon}</div>
+      <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-lg sm:text-2xl shrink-0">{icon}</div>
       <div className="min-w-0">
         <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-        <p className="text-2xl font-bold text-gray-800 leading-tight">{value}</p>
-        {sub && <p className="text-xs text-gray-400 mt-0.5 truncate">{sub}</p>}
+        <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
+        {sub && <p className="text-xs text-gray-400 mt-0.5 sm:truncate">{sub}</p>}
       </div>
     </button>
   );
@@ -31,11 +31,11 @@ StatCard.propTypes = {
 
 export function Card({ title, subtitle, right, children, className = "" }) {
   return (
-    <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-5 ${className}`}>
+    <div className={`card ${className}`}>
       {(title || right) && (
         <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
           <div>
-            {title && <p className="text-sm font-semibold text-gray-800">{title}</p>}
+            {title && <p className="section-title">{title}</p>}
             {subtitle && <p className="text-xs text-gray-400">{subtitle}</p>}
           </div>
           {right}

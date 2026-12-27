@@ -61,22 +61,22 @@ function SupplierSection() {
   return (
     <div className={PAGE_FRAME}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="space-y-6">
+      <div className="page-body">
+        <div className="page-stack">
           {/* Welcome */}
-          <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-blue-500 to-green-500 rounded-2xl p-4 sm:p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-4 min-w-0">
               <div className="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center text-3xl shrink-0">🚚</div>
               <div className="min-w-0">
                 <p className="text-xs uppercase tracking-wide text-white/80">Supplier dashboard</p>
-                <h1 className="text-2xl font-bold">Welcome back, {displayName}! 👋</h1>
+                <h1 className="banner-title">Welcome back, {displayName}! 👋</h1>
                 <p className="text-sm text-white/90 mt-1">Here is a quick look at your products and stock orders.</p>
               </div>
             </div>
             <button
               onClick={load}
               disabled={loading}
-              className="self-start lg:self-center flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-sm"
+              className="self-start lg:self-center flex items-center gap-2 btn-size bg-white/20 hover:bg-white/30"
             >
               <FiRefreshCw className={loading ? "animate-spin" : ""} /> Refresh
             </button>
@@ -89,14 +89,14 @@ function SupplierSection() {
           )}
 
           {/* Key numbers */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-ui">
             <StatCard icon="📥" label="New Requests" value={v(stats.requested)} sub="Stock orders to fulfil" onClick={() => navigate("/supplier/orders")} />
             <StatCard icon="💰" label="Total Revenue" value={loading ? "…" : money(stats.revenue)} sub="From completed orders" onClick={() => navigate("/supplier/orders")} />
             <StatCard icon="📦" label="Products" value={v(products.length)} sub={`${stats.awaiting} awaiting approval`} onClick={() => navigate("/supplier/suppproduct")} />
             <StatCard icon="🏥" label="Hospitals" value={v(stats.hospitals)} sub="You supply to" />
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-ui">
             {/* Needs attention */}
             <Card title="Needs attention" subtitle="Open work for you">
               <div className="space-y-2">
@@ -130,26 +130,26 @@ function SupplierSection() {
                 <Empty text={loading ? "Loading…" : "No orders yet."} />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="data-table">
                     <thead>
-                      <tr className="text-left text-gray-500 border-b border-gray-200">
-                        <th className="py-2 pr-3 font-medium">Order</th>
-                        <th className="py-2 pr-3 font-medium">Hospital</th>
-                        <th className="py-2 pr-3 font-medium">Strips</th>
-                        <th className="py-2 pr-3 font-medium">Amount</th>
-                        <th className="py-2 pr-3 font-medium">Date</th>
-                        <th className="py-2 font-medium">Status</th>
+                      <tr>
+                        <th>Order</th>
+                        <th>Hospital</th>
+                        <th>Strips</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {recentOrders.map((o, i) => (
-                        <tr key={getId(o) || i} className="border-b border-gray-100 last:border-0">
-                          <td className="py-2.5 pr-3"><p className="text-gray-800 font-medium">{o.orderNumber}</p><p className="text-xs text-gray-500">{orderTitle(o)}</p></td>
-                          <td className="py-2.5 pr-3 text-gray-700">{o.hospitalName}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{orderQty(o)}</td>
-                          <td className="py-2.5 pr-3 text-gray-700">{money(orderAmount(o))}</td>
-                          <td className="py-2.5 pr-3 text-gray-700 whitespace-nowrap">{orderDate(o) ? orderDate(o).toLocaleDateString() : "—"}</td>
-                          <td className="py-2.5"><OrderStatus status={o.status} /></td>
+                        <tr key={getId(o) || i}>
+                          <td><p className="text-gray-800 font-medium">{o.orderNumber}</p><p className="text-xs text-gray-500">{orderTitle(o)}</p></td>
+                          <td className="text-gray-700">{o.hospitalName}</td>
+                          <td className="text-gray-700">{orderQty(o)}</td>
+                          <td className="text-gray-700">{money(orderAmount(o))}</td>
+                          <td className="text-gray-700 whitespace-nowrap">{orderDate(o) ? orderDate(o).toLocaleDateString() : "—"}</td>
+                          <td><OrderStatus status={o.status} /></td>
                         </tr>
                       ))}
                     </tbody>

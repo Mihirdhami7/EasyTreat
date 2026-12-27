@@ -11,13 +11,13 @@ export function KpiCard({ icon, label, value, sub, change, vs, onClick }) {
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className="text-left bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4 enabled:hover:shadow-md enabled:hover:border-blue-200 transition"
+      className="text-left bg-white rounded-2xl p-3 sm:p-5 border border-gray-100 shadow-sm flex items-center gap-2.5 sm:gap-4 enabled:hover:shadow-md enabled:hover:border-blue-200 transition"
     >
-      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-2xl shrink-0">{icon}</div>
+      <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center text-lg sm:text-2xl shrink-0">{icon}</div>
       <div className="min-w-0">
         <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-        <p className="text-2xl font-bold text-gray-800 leading-tight">{value}</p>
-        <p className="text-xs text-gray-400 mt-0.5 truncate">
+        <p className="text-lg sm:text-2xl font-bold text-gray-800 leading-tight break-words">{value}</p>
+        <p className="text-xs text-gray-400 mt-0.5 sm:truncate">
           {typeof change === "number" && (
             <span className={`font-semibold mr-1 ${up ? "text-green-600" : "text-red-600"}`}>
               {up ? "▲" : "▼"} {Math.abs(change)}%{vs ? ` ${vs} · ` : " "}
@@ -43,12 +43,12 @@ KpiCard.propTypes = {
 /** Week / Month / Quarter / Year / All time switch (light = on a white card, otherwise on the gradient banner). */
 export function PeriodTabs({ value, onChange, light = false }) {
   return (
-    <div className={`flex rounded-xl p-1 ${light ? "bg-gray-100" : "bg-white/20"}`}>
+    <div className={`no-scrollbar flex max-w-full overflow-x-auto rounded-xl p-1 ${light ? "bg-gray-100" : "bg-white/20"}`}>
       {PERIODS.map((p) => (
         <button
           key={p.key}
           onClick={() => onChange(p.key)}
-          className={`px-3 py-1.5 text-sm rounded-lg ${value === p.key
+          className={`px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap rounded-lg  ${value === p.key
             ? `bg-white font-semibold shadow-sm ${light ? "text-blue-700" : "text-blue-700"}`
             : light ? "text-gray-500 hover:text-gray-700" : "text-white hover:bg-white/10"}`}
         >

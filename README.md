@@ -58,7 +58,7 @@ Every person logs in with their own role and only sees what belongs to their wor
 
 **Services**
 - Razorpay (payments)
-- Brevo or Gmail (emails)
+- Gmail API or Brevo (emails)
 - Docker
 
 ---
@@ -116,7 +116,7 @@ import bcrypt; from datetime import datetime, timezone; from backend.db import u
 users_collection.insert_one({'email': 'you@example.com', 'name': 'Your Name', 'userType': 'SuperAdmin', 'is_active': True,
   'hpassword': bcrypt.hashpw(b'YourPassword', bcrypt.gensalt()).decode(), 'created_at': datetime.now(timezone.utc)})"
 ```
-Log in at **http://localhost:5173/superadmin/login**. In **Settings**, add the email (Brevo or Gmail) and Razorpay details. Then add a hospital and its admin from **Hospitals**.
+Log in at **http://localhost:5173/superadmin/login**. In **Settings**, add the email (Gmail or Brevo) and Razorpay details. Then add a hospital and its admin from **Hospitals**.
 
 ---
 
@@ -130,7 +130,13 @@ Log in at **http://localhost:5173/superadmin/login**. In **Settings**, add the e
 { "source": "/media/(.*)", "destination": "https://<your-app>.onrender.com/media/$1" },
 ```
 
-**Emails:** free Render blocks Gmail SMTP. Create a free [Brevo](https://www.brevo.com) account, verify a sender address, create an API key and save both in Super Admin → **Settings → Email**.
+**Emails:** free Render blocks Gmail SMTP, so emails go through the Gmail API:
+1. In [Google Cloud Console](https://console.cloud.google.com) create a project and enable the **Gmail API**.
+2. In **Google Auth Platform**, set the audience to **External** and press **Publish app** (in "Testing" the connection stops after 7 days).
+3. In **Clients**, create a **Web application** with the redirect URIs `https://<your-site>.vercel.app/superadmin/settings` and `http://localhost:5173/superadmin/settings`.
+4. In Super Admin → **Settings → Email**, save the Client ID and Client Secret, press **Connect Gmail**, then **Send test email**.
+
+[Brevo](https://www.brevo.com) also works: save its API key on the same page. It is used when Gmail is not connected.
 
 **Uploaded files** are stored in MongoDB, so they survive restarts and deploys (max 5 MB per file).
 

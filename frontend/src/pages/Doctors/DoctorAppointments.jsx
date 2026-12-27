@@ -124,10 +124,10 @@ function DoctorAppointments() {
   );
 
   return (
-    <div className="flex h-screen pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-dvh pt-16 overflow-hidden bg-gray-50 dark:bg-gray-900">
       <Slidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <div className="flex flex-col flex-1 p-6 overflow-y-auto">
+      <div className="page-body flex flex-col">
 
         {loading && (
           <div className="w-full flex justify-center my-12">
@@ -153,46 +153,46 @@ function DoctorAppointments() {
 
         {/* Requests awaiting approval */}
         {!loading && !error && (
-          <div className="mb-10">
-            <h2 className="text-3xl font-bold mb-6 text-yellow-700">Appointment Requests</h2>
+          <div className="mb-6 sm:mb-8">
+            <h2 className="page-title mb-3 sm:mb-4">Appointment Requests</h2>
             {pendingAppointments.length === 0 ? (
-              <div className="bg-white p-6 rounded-lg shadow-lg text-center">
-                <h3 className="text-xl font-semibold mb-2 text-gray-600">No Pending Requests</h3>
+              <div className="card text-center">
+                <h3 className="section-title mb-2">No Pending Requests</h3>
                 <p className="text-gray-500">New appointment requests will appear here.</p>
               </div>
             ) : (
-              <div className="bg-white p-6 rounded-lg shadow-lg overflow-x-auto">
-                <table className="w-full border-collapse border border-gray-300">
+              <div className="card overflow-x-auto">
+                <table className="data-table">
                   <thead>
-                    <tr className="bg-gray-100">
-                      <th className="border p-3 text-left">Patient</th>
-                      <th className="border p-3 text-left">Requested</th>
-                      <th className="border p-3 text-left">Symptoms</th>
-                      <th className="border p-3 text-left">Reschedule (optional)</th>
-                      <th className="border p-3 text-left">Action</th>
+                    <tr>
+                      <th>Patient</th>
+                      <th>Requested</th>
+                      <th>Symptoms</th>
+                      <th>Reschedule (optional)</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pendingAppointments.map((appt) => (
-                      <tr key={appt._id} className="hover:bg-yellow-50 transition-colors">
-                        <td className="border p-3">
+                      <tr key={appt._id} className="hover:bg-yellow-50">
+                        <td>
                           {renderPatient(appt)}
                           <div className="text-xs text-gray-500">{appt.patient?.email}</div>
                         </td>
-                        <td className="border p-3">
-                          <div className="flex items-center text-sm">
+                        <td>
+                          <div className="flex items-center whitespace-nowrap text-sm">
                             <FiCalendar className="mr-2 text-blue-500" />
                             {appt.appointmentDate}
                           </div>
-                          <div className="flex items-center text-sm">
+                          <div className="flex items-center whitespace-nowrap text-sm">
                             <FiClock className="mr-2 text-blue-500" />
                             {appt.requestedTime || "-"}
                           </div>
                         </td>
-                        <td className="border p-3">
-                          <div className="max-w-xs truncate">{appt.symptoms || "No symptoms provided"}</div>
+                        <td>
+                          <div className="max-w-[9rem] xl:max-w-xs truncate">{appt.symptoms || "No symptoms provided"}</div>
                         </td>
-                        <td className="border p-3">
+                        <td>
                           <div className="flex flex-col gap-1">
                             <DateField
                               size="small"
@@ -208,19 +208,19 @@ function DoctorAppointments() {
                             />
                           </div>
                         </td>
-                        <td className="border p-3">
+                        <td>
                           <div className="flex flex-col gap-2">
                             <button
                               disabled={busyId === appt._id}
                               onClick={() => handleDecision(appt, "approve")}
-                              className="flex items-center px-3 py-1.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50"
+                              className="flex items-center whitespace-nowrap px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50"
                             >
                               <FiCheckCircle className="mr-1" /> Approve
                             </button>
                             <button
                               disabled={busyId === appt._id}
                               onClick={() => handleDecision(appt, "reject")}
-                              className="flex items-center px-3 py-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50"
+                              className="flex items-center whitespace-nowrap px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50"
                             >
                               <FiXCircle className="mr-1" /> Reject
                             </button>
@@ -237,66 +237,66 @@ function DoctorAppointments() {
 
         {/* Approved Appointments */}
         {!loading && !error && (
-          <div className="mb-10">
-            <h2 className="text-3xl font-bold mb-6 text-blue-800">Pending Appointments</h2>
+          <div className="mb-6 sm:mb-8">
+            <h2 className="page-title mb-3 sm:mb-4">Pending Appointments</h2>
 
             {approvedAppointments.length === 0 ? (
-              <div className="bg-white p-6 rounded-lg shadow-lg text-center">
-                <h3 className="text-xl font-semibold mb-2 text-gray-600">No Pending Appointments</h3>
+              <div className="card text-center">
+                <h3 className="section-title mb-2">No Pending Appointments</h3>
                 <p className="text-gray-500">You dont have any appointments that need prescriptions.</p>
               </div>
             ) : (
-              <div className="bg-white p-6 rounded-lg shadow-lg">
-                <h3 className="text-xl font-semibold mb-4 text-blue-700">Appointments Requiring Prescription</h3>
+              <div className="card">
+                <h3 className="section-title mb-4">Appointments Requiring Prescription</h3>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse border border-gray-300">
+                  <table className="data-table">
                     <thead>
-                      <tr className="bg-gray-100">
-                        <th className="border p-3 text-left">Patient Name</th>
-                        <th className="border p-3 text-left">Patient Email</th>
-                        <th className="border p-3 text-left">Date</th>
-                        <th className="border p-3 text-left">Time</th>
-                        <th className="border p-3 text-left">Symptoms</th>
-                        <th className="border p-3 text-left">Status</th>
-                        <th className="border p-3 text-left">Action</th>
+                      <tr>
+                        <th>Patient Name</th>
+                        <th>Patient Email</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Symptoms</th>
+                        <th className="hidden lg:table-cell">Status</th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {approvedAppointments.map((appt) => (
                         <tr key={appt._id} className={`hover:bg-blue-50 transition-colors ${apptDate(appt) === today ? "bg-green-50" : ""}`}>
-                          <td className="border p-3">
+                          <td>
                             {renderPatient(appt)}
                           </td>
-                          <td className="border p-3">
+                          <td>
                             <div className="text-xs text-gray-500">{appt.patient?.email}</div>
                           </td>
-                          <td className="border p-3">
-                            <div className="flex items-center">
+                          <td>
+                            <div className="flex items-center whitespace-nowrap">
                               <FiCalendar className="mr-2 text-blue-500" />
                               {apptDate(appt)}
                             </div>
                           </td>
-                          <td className="border p-3">
-                            <div className="flex items-center">
+                          <td>
+                            <div className="flex items-center whitespace-nowrap">
                               <FiClock className="mr-2 text-blue-500" />
                               {apptTime(appt) || "-"}
                             </div>
                           </td>
-                          <td className="border p-3">
-                            <div className="max-w-xs truncate">
+                          <td>
+                            <div className="max-w-[9rem] xl:max-w-xs truncate">
                               {appt.symptoms || "No symptoms provided"}
                             </div>
                           </td>
-                          <td className="border p-3">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                          <td className="hidden lg:table-cell">
+                            <span className="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                               Pending Prescription
                             </span>
                           </td>
-                          <td className="border p-3">
+                          <td>
                             <button
                               onClick={() => openPrescriptionPage(appt)}
-                              className="flex items-center px-3 py-1.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                              className="flex items-center whitespace-nowrap px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
                             >
                               <FiEdit3 className="mr-1" /> Write Prescription
                             </button>
@@ -314,10 +314,10 @@ function DoctorAppointments() {
         {/* Completed Appointments */}
         {!loading && !error && (
           <div>
-            <h2 className="text-3xl font-bold mb-6 text-green-800">Completed Appointments</h2>
+            <h2 className="page-title mb-3 sm:mb-4">Completed Appointments</h2>
 
-            <div className="bg-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-xl font-semibold mb-4 text-green-700">Appointments With Prescriptions</h3>
+            <div className="card">
+              <h3 className="section-title mb-4">Appointments With Prescriptions</h3>
               {/* Search box */}
               <div className="mb-4 relative">
                 <div className="relative">
@@ -335,44 +335,44 @@ function DoctorAppointments() {
                 <p className="text-center text-gray-500 py-4">No completed appointments found.</p>
               ) : (
                 <div className="overflow-x-auto max-h-80 overflow-y-auto">
-                  <table className="w-full border-collapse border border-gray-300">
+                  <table className="data-table">
                     <thead>
-                      <tr className="bg-gray-100">
-                        <th className="border p-3 text-left">Patient name</th>
-                        <th className="border p-3 text-left">Patient Email</th>
-                        <th className="border p-3 text-left">Date</th>
-                        <th className="border p-3 text-left">Symptoms</th>
-                        <th className="border p-3 text-left">Status</th>
-                        <th className="border p-3 text-left">Action</th>
+                      <tr>
+                        <th>Patient name</th>
+                        <th>Patient Email</th>
+                        <th>Date</th>
+                        <th>Symptoms</th>
+                        <th>Status</th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {completedAppointments.map((appt) => {
                         const presc = prescriptionFor(appt);
                         return (
-                          <tr key={appt._id} className="hover:bg-green-50 transition-colors">
-                            <td className="border p-3">
+                          <tr key={appt._id} className="hover:bg-green-50">
+                            <td>
                               {renderPatient(appt)}
                             </td>
-                            <td className="border p-3">
+                            <td>
                               <div className="text-xs text-gray-500">{appt.patient?.email}</div>
                             </td>
-                            <td className="border p-3">
-                              <div className="text-xs text-gray-500">{apptDate(appt)}</div>
+                            <td>
+                              <div className="text-xs text-gray-500 whitespace-nowrap">{apptDate(appt)}</div>
                             </td>
-                            <td className="border p-3">
+                            <td>
                               <div className="text-xs text-gray-500">{appt.symptoms}</div>
                             </td>
-                            <td className="border p-3">
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            <td>
+                              <span className="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                 <FiCheckCircle className="mr-1" /> Completed
                               </span>
                             </td>
-                            <td className="border p-3">
+                            <td>
                               <button
                                 disabled={!presc}
                                 onClick={() => setViewPrescription(presc)}
-                                className="flex items-center px-3 py-1.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50"
+                                className="flex items-center whitespace-nowrap px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50"
                                 title={presc ? "View prescription" : "Prescription not found"}
                               >
                                 <IoDocumentTextOutline className="mr-1" /> View Prescription
@@ -393,9 +393,9 @@ function DoctorAppointments() {
       {/* Patient history modal */}
       {historyPatient && patientHistory && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6">
+          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-4 sm:p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-2xl font-bold text-blue-700">
+              <h3 className="section-title">
                 History: {historyPatient.name} <span className="text-sm text-gray-500">({historyPatient.email})</span>
               </h3>
               <button onClick={() => setHistoryPatient(null)} className="text-gray-500 hover:text-gray-700">
@@ -443,9 +443,9 @@ function DoctorAppointments() {
       {/* Prescription detail modal */}
       {viewPrescription && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-4 sm:p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-2xl font-bold text-green-700">Prescription</h3>
+              <h3 className="section-title">Prescription</h3>
               <button onClick={() => setViewPrescription(null)} className="text-gray-500 hover:text-gray-700">
                 <FiX size={22} />
               </button>
@@ -462,22 +462,22 @@ function DoctorAppointments() {
                   .join(", ") || "Not recorded"}
               </div>
             )}
-            <table className="w-full border-collapse border border-gray-300 text-sm mb-3">
+            <table className="data-table mb-3">
               <thead>
-                <tr className="bg-gray-100">
-                  <th className="border p-2 text-left">Medicine</th>
-                  <th className="border p-2 text-left">Dosage</th>
-                  <th className="border p-2 text-left">Duration</th>
-                  <th className="border p-2 text-left">Qty</th>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Dosage</th>
+                  <th>Duration</th>
+                  <th>Qty</th>
                 </tr>
               </thead>
               <tbody>
                 {(viewPrescription.medicines || []).map((m, i) => (
                   <tr key={`${m.medicineId}-${i}`}>
-                    <td className="border p-2">{m.name}</td>
-                    <td className="border p-2">{m.dosage}</td>
-                    <td className="border p-2">{m.duration}</td>
-                    <td className="border p-2">{m.quantity}</td>
+                    <td>{m.name}</td>
+                    <td>{m.dosage}</td>
+                    <td>{m.duration}</td>
+                    <td>{m.quantity}</td>
                   </tr>
                 ))}
               </tbody>
